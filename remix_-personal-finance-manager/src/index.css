@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg-app: #fcfaf7; /* Cozy Nordic Cream */
+  --bg-card: #ffffff; /* Crisp white card */
+  --border-card: #e6dfd5; /* Organic clay line */
+  --text-primary: #2a2421; /* Rich roasted espresso */
+  --text-secondary: #6e655f; /* Smooth bark brown */
+  --text-muted: #a39790; /* Soft sand gray */
+  --accent: #c95e37; /* Warm Swedish terracotta */
+  --accent-hover: #b04924;
+  --accent-light: rgba(201, 94, 55, 0.08);
+  --bg-header: #f0e9dd;
+  --border-header: #e6dfd5;
+  --input-bg: #fdfcf9;
+  --input-border: #cbd5e1;
+  --card-shadow: 0 4px 12px -2px rgba(42, 36, 33, 0.04), 0 2px 6px -1px rgba(42, 36, 33, 0.02);
+  --badge-bg: #f0e9dd;
+  --badge-border: #e6dfd5;
+}
+
+html, body {
+  background-color: var(--bg-app) !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Background Application Overrides */
+.bg-slate-950 {
+  background-color: var(--bg-app) !important;
+}
+
+.bg-slate-900 {
+  background-color: var(--bg-card) !important;
+  box-shadow: var(--card-shadow) !important;
+  border-color: var(--border-card) !important;
+  transition: all 0.3s ease;
+}
+
+.bg-slate-950\/60,
+.bg-slate-900\/40,
+.bg-slate-900\/50 {
+  background-color: var(--bg-header) !important;
+}
+
+header,
+.bg-slate-950.sticky {
+  background-color: var(--bg-header) !important;
+  border-color: var(--border-header) !important;
+}
+
+footer,
+.bg-slate-950.py-4 {
+  background-color: var(--bg-header) !important;
+  border-color: var(--border-header) !important;
+  color: var(--text-secondary) !important;
+}
+
+/* Border Overrides */
+.border-slate-800,
+.border-slate-850,
+.border-slate-900 {
+  border-color: var(--border-card) !important;
+}
+
+/* Text Overrides */
+.text-white,
+.text-slate-100 {
+  color: var(--text-primary) !important;
+}
+
+.text-slate-450,
+.text-slate-400,
+.text-slate-300 {
+  color: var(--text-secondary) !important;
+}
+
+.text-slate-500,
+.text-slate-600 {
+  color: var(--text-muted) !important;
+}
+
+/* Forms & Inputs Overrides */
+input, select, textarea {
+  background-color: var(--input-bg) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--input-border) !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px var(--accent-light) !important;
+}
+
+/* Neutralized Accents / Muted Terracotta Button Styles */
+.bg-emerald-600,
+.bg-indigo-600,
+.bg-teal-600 {
+  background-color: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+.hover\:bg-emerald-500:hover,
+.hover\:bg-indigo-500:hover,
+.hover\:bg-teal-500:hover {
+  background-color: var(--accent-hover) !important;
+  color: #ffffff !important;
+}
+
+.text-indigo-400,
+.text-teal-400 {
+  color: var(--accent) !important;
+}
+
+.text-emerald-500,
+.text-emerald-400 {
+  color: #10b981 !important; /* Vibrant Emerald Green for Profit/Income */
+}
+
+.bg-emerald-500\/10 {
+  background-color: rgba(16, 185, 129, 0.08) !important;
+  color: #10b981 !important;
+}
+
+.bg-indigo-500\/10 {
+  background-color: var(--accent-light) !important;
+  color: var(--accent) !important;
+}
+
+.border-emerald-500\/20,
+.border-indigo-500\/20 {
+  border-color: var(--accent) !important;
+  opacity: 0.3;
+}
+
+/* Expense Text (formerly Rose/Red) -> Roasted Espresso / Bark Neutral for seamless neutral flow */
+.text-rose-500,
+.text-rose-400 {
+  color: #ef4444 !important; /* Vibrant Rose Red for Loss/Expense */
+}
+
+.bg-rose-500,
+.bg-rose-600 {
+  background-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+.bg-rose-500\/10 {
+  background-color: rgba(239, 68, 68, 0.08) !important;
+  color: #ef4444 !important;
+}
+
+/* Custom UI badge overrides (e.g., categories tags) */
+.bg-slate-900.border.border-slate-800 {
+  background-color: var(--badge-bg) !important;
+  border-color: var(--badge-border) !important;
+}
+
+/* SVG Chart Adjustments */
+svg circle[stroke="#0f172a"] {
+  stroke: #f7f4ed !important;
+}
+
+/* Adjust colors of specific icon containers */
+.bg-slate-950.text-slate-300.border-slate-800 {
+  background-color: var(--bg-app) !important;
+  border-color: var(--border-card) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Custom fade effects and utility classes */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Force white text and dark background for high-contrast advisory card */
+.force-dark-card {
+  background-color: #0f172a !important; /* Deep dark slate */
+  border-color: #1e293b !important;
+}
+
+.force-dark-card-inner {
+  background-color: rgba(15, 23, 42, 0.6) !important;
+  border-color: rgba(30, 41, 59, 0.5) !important;
+}
+
+.force-white-text,
+.force-white-text * {
+  color: #ffffff !important;
+}
+
+/* Receipt scanner laser animation */
+@keyframes scan {
+  0% { top: 0%; opacity: 0.3; }
+  50% { opacity: 1; }
+  100% { top: 100%; opacity: 0.3; }
+}
+
+.animate-scan {
+  animation: scan 2s ease-in-out infinite;
+}
