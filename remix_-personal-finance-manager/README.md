@@ -1,20 +1,31 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# FinMate Agent — application package
 
-# Run and deploy your AI Studio app
+This folder contains the FinMate Agent application (originally a Google AI Studio project, "Mrtika", by [gudiatinku1982-debug](https://github.com/gudiatinku1982-debug)).
 
-This contains everything you need to run your app locally.
+**Full project documentation lives at the repository root:** see [../README.md](../README.md), [../ARCHITECTURE.md](../ARCHITECTURE.md), [../DEMO.md](../DEMO.md).
 
-View your app in AI Studio: https://ai.studio/apps/b7cbaefd-659d-4e8a-8927-f9762e7715de
+## Run locally
 
-## Run Locally
+**Prerequisites:** Node.js 18+
 
-**Prerequisites:**  Node.js
+```bash
+npm install
 
+# Optional — enables Gemini agent mode (the app fully works without it):
+cp .env.example .env.local   # put your key in GEMINI_API_KEY (never commit it)
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+npm run dev        # http://localhost:3000
+```
+
+## Scripts
+
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Dev server (Express + Vite middleware) on port 3000 |
+| `npm run lint` | TypeScript type-check |
+| `npm test` | Unit tests for the 8 agent tools |
+| `npm run eval` | 14 end-to-end agent evaluation scenarios |
+| `npm run verify` | lint + test + eval + production build |
+| `npm run build` / `npm start` | Production build / serve |
+
+View the original app in AI Studio: https://ai.studio/apps/b7cbaefd-659d-4e8a-8927-f9762e7715de

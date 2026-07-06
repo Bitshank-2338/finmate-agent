@@ -41,8 +41,29 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
-  skillsExecuted?: Array<{ name: string; args: any; result: any }>;
+  skillsExecuted?: Array<{ name: string; args: any; result: any; status?: 'success' | 'error' }>;
+  agentMode?: string;
 }
+
+interface UserProfile {
+  monthlyIncome?: number;
+  savingsTarget?: number;
+  savingsTargetMonths?: number;
+  financialPriorities?: string[];
+  weeklySpendLimit?: number;
+  notes?: string;
+}
+
+const buildWelcomeContent = (selectedMonth: string) => `Hi! I'm **FinMate**, your personal finance coach for ${selectedMonth}. I don't just chat — I run real tools against your actual ledger and show you exactly which ones I used.
+
+**Try one of my agent workflows:**
+1. 🔍 *"Analyse my spending and tell me my largest avoidable expense."*
+2. 🎯 *"I want to save $2,000 in 4 months — is that realistic?"*
+3. 📅 *"Create a weekly budget plan and a 7-day savings challenge."*
+
+I can also search your ledger, analyse categories, project savings growth, and remember your goals between chats.
+
+⚖️ *I provide educational guidance only — not professional financial or investment advice.*`;
 
 interface ChatSession {
   id: string;
@@ -94,14 +115,7 @@ export default function AIBot({
         {
           id: 'welcome',
           role: 'assistant',
-          content: `Hello! I'm your Personal Financial Advisor. I have fully analyzed your transaction ledger for **${selectedMonth}** and your active stock portfolio.
-
-🚀 **I'm now equipped with Autonomous Agent Skills (Function Calling Tools):**
-1. **\`projectSavingsGrowth\`**: Project compound investment returns (e.g. *"project growth of $400/mo over 15 years"*).
-2. **\`searchTransactions\`**: Filter your live ledger for exact descriptions or categories (e.g. *"how much did I spend on groceries?"*).
-3. **\`analyzeCategoryBudget\`**: Run statistical checks on a specific spending sector.
-
-Just tell me what calculation or query you want, and I'll invoke my skills to compute it in real-time!`,
+          content: buildWelcomeContent(selectedMonth),
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ],
@@ -171,14 +185,7 @@ Just tell me what calculation or query you want, and I'll invoke my skills to co
         {
           id: 'welcome',
           role: 'assistant',
-          content: `Hello! I'm your Personal Financial Advisor. I have fully analyzed your transaction ledger for **${selectedMonth}** and your active stock portfolio.
-
-🚀 **I'm now equipped with Autonomous Agent Skills (Function Calling Tools):**
-1. **\`projectSavingsGrowth\`**: Project compound investment returns (e.g. *"project growth of $400/mo over 15 years"*).
-2. **\`searchTransactions\`**: Filter your live ledger for exact descriptions or categories (e.g. *"how much did I spend on groceries?"*).
-3. **\`analyzeCategoryBudget\`**: Run statistical checks on a specific spending sector.
-
-Just tell me what calculation or query you want, and I'll invoke my skills to compute it in real-time!`,
+          content: buildWelcomeContent(selectedMonth),
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ],
@@ -204,13 +211,18 @@ Just tell me what calculation or query you want, and I'll invoke my skills to co
     });
   };
 
-  // Suggested prompts
+  // Suggested prompts — mirror the three core agent workflows
   const suggestedPrompts = [
-    "How can I cut expenses in my top spend category?",
-    "Evaluate my stock portfolio risk allocation.",
-    "Am I on track to meet my savings target?",
-    "Give me 3 concrete habits to reduce impulsive shopping."
+    "Analyse my spending and tell me my largest avoidable expense.",
+    "I want to save $2,000 in 4 months — is that realistic?",
+    "Create a weekly budget plan and a 7-day savings challenge.",
+    "How much did I spend on food?"
   ];
+
+  // Agent memory: user profile persisted locally, sent with every request
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(() =>
+    CryptoStorage.getItem<UserProfile>('pfm_user_profile')
+  );
 
   const fetchAdvice = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -264,14 +276,7 @@ Just tell me what calculation or query you want, and I'll invoke my skills to co
         {
           id: 'welcome',
           role: 'assistant',
-          content: `Hello! I'm your Personal Financial Advisor. I have fully analyzed your transaction ledger for **${selectedMonth}** and your active stock portfolio.
-
-🚀 **I'm now equipped with Autonomous Agent Skills (Function Calling Tools):**
-1. **\`projectSavingsGrowth\`**: Project compound investment returns (e.g. *"project growth of $400/mo over 15 years"*).
-2. **\`searchTransactions\`**: Filter your live ledger for exact descriptions or categories (e.g. *"how much did I spend on groceries?"*).
-3. **\`analyzeCategoryBudget\`**: Run statistical checks on a specific spending sector.
-
-Just tell me what calculation or query you want, and I'll invoke my skills to compute it in real-time!`,
+          content: buildWelcomeContent(selectedMonth),
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
@@ -320,7 +325,8 @@ Just tell me what calculation or query you want, and I'll invoke my skills to co
           taxType,
           emergencyFundStatus,
           emergencyFundAmount,
-          targetMonths
+          targetMonths,
+          userProfile
         })
       });
 
@@ -335,12 +341,20 @@ Just tell me what calculation or query you want, and I'll invoke my skills to co
         const errorMsg = data?.error || data?.message || response.statusText || 'Internal Server Error';
         throw new Error(errorMsg);
       }
+
+      // Persist agent memory updates (e.g. remembered income or savings goal)
+      if (data.memoryUpdates && typeof data.memoryUpdates === 'object') {
+        setUserProfile(data.memoryUpdates);
+        CryptoStorage.setItem('pfm_user_profile', data.memoryUpdates);
+      }
+
       const assistantMsg: ChatMessage = {
         id: `assistant-${Date.now()}`,
         role: 'assistant',
         content: data.reply || "I am currently processing. Please try asking again shortly.",
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        skillsExecuted: data.skillsExecuted || []
+        skillsExecuted: data.skillsExecuted || [],
+        agentMode: data.agentMode
       };
       setChatMessages(prev => [...prev, assistantMsg]);
     } catch (err: any) {
@@ -650,13 +664,23 @@ Just tell me what calculation or query you want, and I'll invoke my skills to co
                     {sessions.find(s => s.id === activeSessionId)?.title || "Advisor Consultation Bot"}
                   </h3>
                 </div>
-                <button 
-                  onClick={() => setChatMessages([])} 
-                  className="text-[10px] text-slate-400 hover:text-slate-100 font-mono uppercase cursor-pointer bg-transparent border-0 font-semibold"
-                  title="Clear Conversation Logs"
-                >
-                  Clear logs
-                </button>
+                <div className="flex items-center gap-2">
+                  {userProfile && (userProfile.savingsTarget || userProfile.monthlyIncome) && (
+                    <span
+                      className="text-[9px] font-mono bg-[#c95e37]/10 text-[#d98b62] border border-[#c95e37]/30 px-2 py-0.5 rounded-full font-semibold"
+                      title="Agent memory — facts FinMate remembers between chats (stored only in your browser)"
+                    >
+                      🧠 {userProfile.savingsTarget ? `Goal $${userProfile.savingsTarget.toLocaleString()}${userProfile.savingsTargetMonths ? ` / ${userProfile.savingsTargetMonths}mo` : ''}` : `Income $${userProfile.monthlyIncome?.toLocaleString()}`}
+                    </span>
+                  )}
+                  <button
+                    onClick={() => setChatMessages([])}
+                    className="text-[10px] text-slate-400 hover:text-slate-100 font-mono uppercase cursor-pointer bg-transparent border-0 font-semibold"
+                    title="Clear Conversation Logs"
+                  >
+                    Clear logs
+                  </button>
+                </div>
               </div>
 
               {/* Message History Feed */}
@@ -693,13 +717,18 @@ Just tell me what calculation or query you want, and I'll invoke my skills to co
                             <div className="mt-1.5 p-3 bg-slate-950 border border-slate-850 text-slate-300 rounded-xl font-mono text-[10px] space-y-2 leading-relaxed shadow-inner max-w-full overflow-x-auto">
                               <div className="flex items-center gap-1.5 text-[#d98b62] border-b border-slate-900 pb-1 font-bold text-[9px] uppercase tracking-wider">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                <span>🔧 Active Agent Skill Engaged</span>
+                                <span>🔧 Agent tools executed ({msg.skillsExecuted.length})</span>
+                                {msg.agentMode && (
+                                  <span className="ml-auto text-slate-500 normal-case font-semibold">
+                                    {msg.agentMode === 'gemini' ? 'Gemini agent' : 'Local deterministic agent'}
+                                  </span>
+                                )}
                               </div>
                               {msg.skillsExecuted.map((skill, sIdx) => (
                                 <div key={sIdx} className="space-y-1 text-[11px]">
                                   <div className="text-slate-100 flex items-center gap-1 flex-wrap">
                                     <span className="text-amber-500 font-bold">$</span>
-                                    <span className="text-emerald-400 font-semibold">{skill.name}</span>
+                                    <span className={skill.status === 'error' ? 'text-rose-400 font-semibold' : 'text-emerald-400 font-semibold'}>{skill.status === 'error' ? '✗ ' : ''}{skill.name}</span>
                                     <span className="text-slate-500 font-bold">(</span>
                                     <span className="text-slate-300">
                                       {Object.entries(skill.args)
@@ -791,6 +820,15 @@ Just tell me what calculation or query you want, and I'll invoke my skills to co
             </div>
           </div>
         )}
+      </div>
+
+      {/* Financial safety disclaimer — always visible */}
+      <div className="border-t border-slate-800 bg-slate-950 px-6 py-3" id="finmate-disclaimer">
+        <p className="text-[10px] text-slate-400 leading-relaxed font-sans">
+          ⚖️ <strong className="text-slate-300">Educational guidance only.</strong> FinMate is not a licensed financial adviser and does not provide professional financial, investment, or tax advice.
+          Calculations are based on the transactions you logged and clearly stated assumptions — never on guaranteed outcomes. For high-stakes decisions, consult a qualified professional.
+          Your data stays in this browser's local storage.
+        </p>
       </div>
     </div>
   );

@@ -76,7 +76,7 @@ export default function DashboardStats({ transactions, budgetLimit, selectedMont
         <div className="flex items-center gap-3">
           <div className="bg-slate-950 text-emerald-400 px-4 py-2 rounded-xl border border-slate-800 flex items-center gap-2">
             <ShieldCheck className="w-5 h-5" id="secure-shield" />
-            <span className="text-xs font-semibold font-mono uppercase tracking-wider">100% Offline & Secured</span>
+            <span className="text-xs font-semibold font-mono uppercase tracking-wider">100% Offline · Data In Your Browser</span>
           </div>
         </div>
       </div>

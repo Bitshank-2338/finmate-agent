@@ -404,11 +404,11 @@ export default function App() {
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
-                Mrtika
+                FinMate Agent
               </h1>
               <p className="text-[10px] text-slate-400 font-mono flex items-center gap-1 mt-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                SECURE LOCAL STORAGE ENGINE
+                LOCAL-FIRST FINANCE COACH · DATA STAYS IN YOUR BROWSER
               </p>
             </div>
           </div>
@@ -716,10 +716,10 @@ export default function App() {
       <footer className="border-t border-slate-900 bg-slate-950 py-4 text-xs font-mono text-slate-500 mt-12">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
           <span className="flex items-center gap-1.5 justify-center uppercase tracking-wider">
-            SYSTEM STATUS: ACTIVE SECURED LOCAL STORAGE
+            EDUCATIONAL GUIDANCE ONLY — NOT PROFESSIONAL FINANCIAL ADVICE
           </span>
           <span className="uppercase tracking-wider">
-            DB VERSION: 1.0.0-STABLE • OFFLINE
+            DATA STORED LOCALLY IN YOUR BROWSER • OFFLINE-FIRST
           </span>
         </div>
       </footer>

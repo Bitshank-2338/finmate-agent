@@ -3,6 +3,8 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 import dotenv from "dotenv";
+import { executeTool, ToolContext, UserProfile } from "./agent/tools";
+import { runLocalAgent, ExecutedSkill } from "./agent/local-agent";
 
 dotenv.config();
 
@@ -642,21 +644,31 @@ function generateLocalAdvisorChatFallback(
 
 // REST route for chatting with the Personal Financial Advisor Bot
 app.post("/api/financial-advice/chat", async (req, res) => {
-  const { 
-    messages, 
-    transactions, 
-    investments, 
-    budgetLimit, 
+  const {
+    messages,
+    transactions,
+    investments,
+    budgetLimit,
     selectedMonth,
     discretionarySpike = 1500,
     taxType = 'net',
     emergencyFundStatus = 'not_started',
     emergencyFundAmount = 0,
-    targetMonths = 6
+    targetMonths = 6,
+    userProfile = null
   } = req.body;
   if (!messages || !Array.isArray(messages)) {
     return res.status(400).json({ error: "Messages array is required." });
   }
+
+  // Shared context every tool executes against — the ONLY data the agent can see.
+  const toolCtx: ToolContext = {
+    transactions: Array.isArray(transactions) ? transactions : [],
+    selectedMonth: typeof selectedMonth === 'string' ? selectedMonth : '',
+    budgetLimit: typeof budgetLimit === 'number' && Number.isFinite(budgetLimit) ? budgetLimit : 0,
+    userProfile: (userProfile && typeof userProfile === 'object') ? userProfile as UserProfile : null,
+  };
+  const lastUserMessage = [...messages].reverse().find((m: any) => m?.role === 'user')?.content || '';
 
   const txList = Array.isArray(transactions) ? transactions : [];
   const invList = Array.isArray(investments) ? investments : [];
@@ -676,13 +688,23 @@ app.post("/api/financial-advice/chat", async (req, res) => {
   const currentEfSaved = emergencyFundStatus === 'saved' ? emergencyFundAmount : 0;
   const efShortfall = Math.max(0, targetCushion - currentEfSaved);
 
-  // Fallback if API key not present
+  // Fallback if API key not present: deterministic local agent first (real
+  // tool execution, honest transparency), then the legacy keyword advisor.
   if (!ai) {
+    const local = runLocalAgent(lastUserMessage, toolCtx);
+    if (local.handled) {
+      return res.json({
+        reply: local.reply,
+        skillsExecuted: local.skillsExecuted,
+        memoryUpdates: local.memoryUpdates || null,
+        agentMode: local.agentMode
+      });
+    }
     const fallbackText = generateLocalAdvisorChatFallback(
-      messages, 
-      txList, 
-      invList, 
-      budgetLimit, 
+      messages,
+      txList,
+      invList,
+      budgetLimit,
       selectedMonth,
       discretionarySpike,
       taxType,
@@ -690,7 +712,7 @@ app.post("/api/financial-advice/chat", async (req, res) => {
       emergencyFundAmount,
       targetMonths
     );
-    return res.json({ reply: fallbackText });
+    return res.json({ reply: fallbackText, skillsExecuted: [], agentMode: 'local-deterministic' });
   }
 
   try {
@@ -700,8 +722,8 @@ app.post("/api/financial-advice/chat", async (req, res) => {
     }
 
     // Add financial context to the system instruction
-    const systemPrompt = `You are a certified professional financial planner and wealth coach. 
-You are chatting with a user about their finances inside their Personal Finance Dashboard.
+    const systemPrompt = `You are FinMate, an educational personal-finance coach for students and young earners.
+You are NOT a certified financial planner and you say so if asked. You are chatting with a user about their finances inside their Personal Finance Dashboard.
 Here is the user's authentic live financial context:
 - Current selected month: ${selectedMonth}
 - Monthly budget limit: $${budgetLimit}
@@ -722,199 +744,194 @@ Rules:
 4. Never make up data that is not in their context. If they ask about something you don't know, explain beautifully.
 5. Be friendly, humble, objective, and deeply educational. Keep answers relatively concise and highly readable with markdown lists or bullet points.
 
+User profile remembered from previous conversations (agent memory):
+${toolCtx.userProfile ? JSON.stringify(toolCtx.userProfile) : 'No profile saved yet.'}
+
 Agentic Toolkit (Function Calling):
-You have access to high-fidelity functions to fetch or compute data. If the user's prompt suggests:
-- Doing savings compound growth or return math, call "projectSavingsGrowth".
-- Searching their ledger for a description or keyword (e.g. "how much did I spend on food or starbucks?"), call "searchTransactions".
-- Deeply analyzing a specific spending category against their overall budget, call "analyzeCategoryBudget".`;
+You have access to deterministic tools that compute against the user's REAL ledger. NEVER do financial arithmetic yourself — always call a tool:
+- "searchTransactions": find ledger entries by keyword/category.
+- "analyzeCategoryBudget": deep-dive one spending category vs the budget.
+- "projectSavingsGrowth": compound savings growth projections.
+- "calculateGoalFeasibility": judge whether a savings goal (amount + months) is feasible / difficult / unrealistic.
+- "createWeeklyBudgetPlan": weekly per-category limits + a 7-day savings challenge.
+- "detectRiskySpending": overspending flags and the largest avoidable expense.
+- "summarizeFinancialHealth": monthly income/expense/savings-rate overview.
+- "rememberUserProfile": persist durable facts the user shares (monthly income, savings target & months, priorities, weekly spend limit) so future chats recall them.
+You may chain multiple tools across turns for complex tasks (e.g. detectRiskySpending → createWeeklyBudgetPlan). Base every number in your reply on tool outputs.
 
-    const projectSavingsGrowthDeclaration = {
-      name: "projectSavingsGrowth",
-      description: "Project compounding compound savings growth over a target year period with monthly contributions and annual returns.",
-      parameters: {
-        type: Type.OBJECT,
-        properties: {
-          monthlyContribution: {
-            type: Type.NUMBER,
-            description: "The amount of money added to savings/investments every month (e.g., 500)."
+Financial Safety Rules (non-negotiable):
+1. You provide EDUCATIONAL financial guidance only — never professional financial, tax, or investment advice. Do not present yourself as a certified planner.
+2. Never promise or imply guaranteed returns, profits, or outcomes. All projections must state their assumptions.
+3. Never recommend speculative or high-risk products (crypto, options, leveraged trading, individual stock picks).
+4. Never invent, fabricate, or estimate transactions that are not in the ledger — if data is missing, say so and ask.
+5. If a goal is impossible with the user's numbers, say so honestly and propose an adjusted plan; never shame the user.
+6. For high-stakes decisions (large loans, investments, tax filing), recommend consulting a licensed professional.`;
+
+    const functionDeclarations = [
+      {
+        name: "searchTransactions",
+        description: "Search the user's transaction ledger for descriptions, keywords, or categories matching a query.",
+        parameters: {
+          type: Type.OBJECT,
+          properties: {
+            query: { type: Type.STRING, description: "Word, description, or category to search for (e.g. 'grocery', 'uber')." }
           },
-          years: {
-            type: Type.NUMBER,
-            description: "The number of years for the projection period (e.g., 10)."
+          required: ["query"]
+        }
+      },
+      {
+        name: "analyzeCategoryBudget",
+        description: "Analyze total spending and transaction count for one category in the active month vs the overall budget limit.",
+        parameters: {
+          type: Type.OBJECT,
+          properties: {
+            category: { type: Type.STRING, description: "Exact category to analyze (e.g. 'Food & Dining', 'Entertainment')." }
           },
-          annualReturnPct: {
-            type: Type.NUMBER,
-            description: "Optional annual expected interest or growth rate as a percentage (e.g. 7). Defaults to 7."
+          required: ["category"]
+        }
+      },
+      {
+        name: "projectSavingsGrowth",
+        description: "Project compound savings growth with monthly contributions over N years at an assumed annual return (0-15%).",
+        parameters: {
+          type: Type.OBJECT,
+          properties: {
+            monthlyContribution: { type: Type.NUMBER, description: "Money added every month (e.g. 200)." },
+            years: { type: Type.NUMBER, description: "Projection period in years (e.g. 10)." },
+            annualReturnPct: { type: Type.NUMBER, description: "Assumed average annual return %, default 7, max 15." }
+          },
+          required: ["monthlyContribution", "years"]
+        }
+      },
+      {
+        name: "calculateGoalFeasibility",
+        description: "Judge whether saving a target amount within a timeframe is feasible, difficult, or unrealistic, grounded in the user's real income/expenses. Use whenever the user states a savings goal.",
+        parameters: {
+          type: Type.OBJECT,
+          properties: {
+            targetAmount: { type: Type.NUMBER, description: "Goal amount to save (e.g. 2000)." },
+            timeframeMonths: { type: Type.NUMBER, description: "Months available to reach the goal (e.g. 4)." },
+            monthlyIncome: { type: Type.NUMBER, description: "Optional: override monthly income if the user states one different from the ledger." },
+            monthlyExpenses: { type: Type.NUMBER, description: "Optional: override monthly expenses." },
+            alreadySaved: { type: Type.NUMBER, description: "Optional: amount already saved toward the goal." }
+          },
+          required: ["targetAmount", "timeframeMonths"]
+        }
+      },
+      {
+        name: "createWeeklyBudgetPlan",
+        description: "Build weekly per-category spending limits from the active month's real data, plus a 7-day savings challenge. Fixed costs are never trimmed.",
+        parameters: {
+          type: Type.OBJECT,
+          properties: {
+            weeklySavingsTarget: { type: Type.NUMBER, description: "Optional weekly savings target in dollars; flexible categories are trimmed (max 30%) toward it." }
           }
-        },
-        required: ["monthlyContribution", "years"]
-      }
-    };
-
-    const searchTransactionsDeclaration = {
-      name: "searchTransactions",
-      description: "Search user's active transaction ledger for descriptions, keywords, or categories matching a search query.",
-      parameters: {
-        type: Type.OBJECT,
-        properties: {
-          query: {
-            type: Type.STRING,
-            description: "The word, term, description, or category to search for (e.g. 'grocery', 'uber', 'amazon')."
+        }
+      },
+      {
+        name: "detectRiskySpending",
+        description: "Detect overspending flags and the single largest avoidable expense category with evidence transactions. Use for 'analyse my spending' style requests.",
+        parameters: { type: Type.OBJECT, properties: {} }
+      },
+      {
+        name: "summarizeFinancialHealth",
+        description: "Summarize the active month: income, expenses, net savings, savings rate, budget usage, top categories.",
+        parameters: { type: Type.OBJECT, properties: {} }
+      },
+      {
+        name: "rememberUserProfile",
+        description: "Persist durable user facts to agent memory (monthly income, savings target and months, weekly spend limit, priorities, notes). Call when the user shares such facts.",
+        parameters: {
+          type: Type.OBJECT,
+          properties: {
+            monthlyIncome: { type: Type.NUMBER, description: "User's stated monthly income." },
+            savingsTarget: { type: Type.NUMBER, description: "Savings goal amount." },
+            savingsTargetMonths: { type: Type.NUMBER, description: "Months to reach the savings goal." },
+            weeklySpendLimit: { type: Type.NUMBER, description: "Self-imposed weekly spending cap." },
+            financialPriorities: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Ranked financial priorities." },
+            notes: { type: Type.STRING, description: "Short free-form fact worth remembering." }
           }
-        },
-        required: ["query"]
+        }
       }
-    };
+    ];
 
-    const analyzeCategoryBudgetDeclaration = {
-      name: "analyzeCategoryBudget",
-      description: "Analyze the total spending and transaction count for a specific category and compare it against the overall budget limit.",
-      parameters: {
-        type: Type.OBJECT,
-        properties: {
-          category: {
-            type: Type.STRING,
-            description: "The specific category of transactions to analyze (e.g. 'Groceries', 'Rent', 'Dining', 'Entertainment')."
-          }
-        },
-        required: ["category"]
-      }
-    };
-
-    const response = await generateContentWithRetry(ai, {
-      model: "gemini-3.5-flash",
-      contents: cleanedHistory,
-      config: {
-        systemInstruction: systemPrompt,
-        temperature: 0.7,
-        tools: [{
-          functionDeclarations: [
-            projectSavingsGrowthDeclaration,
-            searchTransactionsDeclaration,
-            analyzeCategoryBudgetDeclaration
-          ]
-        }]
-      }
-    });
-
+    // -----------------------------------------------------------------
+    // Bounded multi-turn agent loop: the model may chain tool calls
+    // across up to MAX_TOOL_ROUNDS rounds before giving a final answer.
+    // -----------------------------------------------------------------
+    const MAX_TOOL_ROUNDS = 4;
+    const contents: any[] = [...cleanedHistory];
+    const skillsExecuted: ExecutedSkill[] = [];
+    let memoryUpdates: UserProfile | null = null;
     let finalReply = "";
-    const skillsExecuted: any[] = [];
+    let liveProfile: UserProfile | null = toolCtx.userProfile ? { ...toolCtx.userProfile } : null;
 
-    if (response.functionCalls && response.functionCalls.length > 0) {
-      console.info(`[Gemini Agent] Model invoked tools: ${JSON.stringify(response.functionCalls)}`);
-      for (const call of response.functionCalls) {
-        const { name, args } = call;
-        let result: any = null;
-
-        if (name === "projectSavingsGrowth") {
-          const monthlyContribution = Number(args.monthlyContribution || 0);
-          const years = Number(args.years || 1);
-          const annualReturnPct = Number(args.annualReturnPct || 7);
-          
-          const monthlyRate = (annualReturnPct / 100) / 12;
-          const months = years * 12;
-          let totalSavings = 0;
-          let principal = 0;
-          const timeline: any[] = [];
-
-          for (let m = 1; m <= months; m++) {
-            totalSavings = (totalSavings + monthlyContribution) * (1 + monthlyRate);
-            principal += monthlyContribution;
-            if (m % 12 === 0) {
-              const yr = m / 12;
-              timeline.push({
-                year: yr,
-                total: Math.round(totalSavings),
-                contributed: Math.round(principal),
-                interest: Math.round(totalSavings - principal)
-              });
-            }
-          }
-
-          result = {
-            summary: `Projected Savings after ${years} years: $${Math.round(totalSavings).toLocaleString()} (Principal Contributed: $${principal.toLocaleString()}, Compound Interest Earned: $${Math.round(totalSavings - principal).toLocaleString()})`,
-            timeline
-          };
-        } else if (name === "searchTransactions") {
-          const q = String(args.query || "");
-          const matches = txList.filter((t: any) => 
-            (t.description && t.description.toLowerCase().includes(q.toLowerCase())) ||
-            (t.category && t.category.toLowerCase().includes(q.toLowerCase()))
-          );
-          const totalSpent = matches.filter((t: any) => t.type === 'expense').reduce((sum: number, t: any) => sum + t.amount, 0);
-          const totalIncome = matches.filter((t: any) => t.type === 'income').reduce((sum: number, t: any) => sum + t.amount, 0);
-          
-          result = {
-            query: q,
-            matchCount: matches.length,
-            matchingTransactions: matches.slice(0, 15).map((m: any) => ({
-              description: m.description,
-              amount: m.amount,
-              category: m.category,
-              date: m.date,
-              type: m.type
-            })),
-            totalSpent,
-            totalIncome
-          };
-        } else if (name === "analyzeCategoryBudget") {
-          const cat = String(args.category || "");
-          const matches = txList.filter((t: any) => 
-            t.category && t.category.toLowerCase() === cat.toLowerCase()
-          );
-          const currentMonthMatches = currentMonthTx.filter((t: any) => 
-            t.category && t.category.toLowerCase() === cat.toLowerCase() && t.type === 'expense'
-          );
-          const catTotalSpentCurrent = currentMonthMatches.reduce((sum: number, t: any) => sum + t.amount, 0);
-          const percentageOfBudget = budgetLimit > 0 ? (catTotalSpentCurrent / budgetLimit) * 100 : 0;
-
-          result = {
-            category: cat,
-            activeMonthTotalSpent: catTotalSpentCurrent,
-            transactionCount: currentMonthMatches.length,
-            percentageOfOverallBudgetLimit: parseFloat(percentageOfBudget.toFixed(1)),
-            status: catTotalSpentCurrent > (budgetLimit * 0.3) ? "Significant portion of budget" : "Controlled"
-          };
-        }
-
-        if (result) {
-          skillsExecuted.push({
-            name,
-            args,
-            result
-          });
-        }
-      }
-
-      // Re-query the model to synthesize the final reply
-      const followUpContext = `System Tool Output: ${JSON.stringify(skillsExecuted)}.
-Generate a highly polished, friendly response summarizing these calculations and findings. Speak directly to the user, reference specific numbers, and offer actionable wealth recommendations based on these results. Format beautifully with markdown lists.`;
-
-      const followUpResponse = await generateContentWithRetry(ai, {
+    for (let round = 1; round <= MAX_TOOL_ROUNDS + 1; round++) {
+      const response = await generateContentWithRetry(ai, {
         model: "gemini-3.5-flash",
-        contents: [...cleanedHistory, { role: "user", parts: [{ text: followUpContext }] }],
+        contents,
         config: {
           systemInstruction: systemPrompt,
-          temperature: 0.7
+          temperature: 0.4,
+          tools: [{ functionDeclarations }]
         }
       });
-      finalReply = followUpResponse.text || "I ran the calculations but couldn't generate a text summary.";
-    } else {
-      finalReply = response.text || "I was unable to synthesize a response. Let's try another financial topic.";
+
+      const calls = response.functionCalls;
+      if (!calls || calls.length === 0 || round > MAX_TOOL_ROUNDS) {
+        finalReply = response.text || "I was unable to synthesize a response. Let's try another financial topic.";
+        break;
+      }
+
+      console.info(`[Gemini Agent] Round ${round}: model invoked ${calls.map((c: any) => c.name).join(", ")}`);
+
+      // Echo the model's tool-call turn back into the conversation.
+      const modelTurn = response.candidates?.[0]?.content;
+      contents.push(modelTurn || { role: "model", parts: calls.map((c: any) => ({ functionCall: c })) });
+
+      // Execute each requested tool deterministically and return real outputs.
+      const responseParts: any[] = [];
+      for (const call of calls) {
+        const name = String(call.name || "");
+        const args = (call.args || {}) as Record<string, any>;
+        const result = executeTool(name, args, { ...toolCtx, userProfile: liveProfile });
+        skillsExecuted.push({ name, args, result, status: result.ok ? "success" : "error" });
+        if (name === "rememberUserProfile" && result.ok) {
+          const data = result.data as { profile: UserProfile };
+          liveProfile = data.profile;
+          memoryUpdates = data.profile;
+        }
+        responseParts.push({ functionResponse: { name, response: { result } } });
+      }
+      contents.push({ role: "user", parts: responseParts });
     }
 
-    return res.json({ 
+    return res.json({
       reply: finalReply,
-      skillsExecuted 
+      skillsExecuted,
+      memoryUpdates,
+      agentMode: "gemini",
+      roundsUsed: Math.min(skillsExecuted.length > 0 ? skillsExecuted.length : 1, MAX_TOOL_ROUNDS)
     });
   } catch (error: any) {
     console.error("[Gemini API Error - chat]", error);
-    console.info("Info: Handled transient Gemini Chat API exception gracefully via Local Advisor Fallback Engine.");
+    console.info("Info: Falling back to deterministic Local Agent Mode.");
+    // Same deterministic agent the no-key path uses — real tools, honest label.
+    const local = runLocalAgent(lastUserMessage, toolCtx);
+    if (local.handled) {
+      return res.json({
+        reply: local.reply,
+        skillsExecuted: local.skillsExecuted,
+        memoryUpdates: local.memoryUpdates || null,
+        agentMode: local.agentMode,
+        note: "Gemini API unavailable — handled by deterministic local agent."
+      });
+    }
     const fallbackText = generateLocalAdvisorChatFallback(
-      messages, 
-      txList, 
-      invList, 
-      budgetLimit, 
+      messages,
+      txList,
+      invList,
+      budgetLimit,
       selectedMonth,
       discretionarySpike,
       taxType,
@@ -922,11 +939,11 @@ Generate a highly polished, friendly response summarizing these calculations and
       emergencyFundAmount,
       targetMonths
     );
-    return res.json({ reply: fallbackText });
+    return res.json({ reply: fallbackText, skillsExecuted: [], agentMode: "local-deterministic" });
   }
 });
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 // Initialize Gemini client if key is available
 const apiKey = process.env.GEMINI_API_KEY;
