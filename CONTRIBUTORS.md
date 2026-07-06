@@ -17,7 +17,11 @@ Added on top of the original app for the Kaggle "AI Agents: Intensive Vibe Codin
 - `agent/local-agent.ts` — deterministic local agent mode (intent routing over the same tools, safety intercepts)
 - Multi-turn bounded agent loop in `server.ts` (replacing the single-pass loop), agent memory plumbing, safety system-prompt rules
 - UI: agent-workflow prompts, tool-trace status, memory chip, always-visible financial disclaimer, honest branding ("FinMate Agent")
-- `agent/tools.test.ts` (28 unit tests) and `eval/run-evals.ts` (14 scenario evals), `npm run verify` pipeline
+- `agent/tools.test.ts` (32 unit tests incl. the INR formatter) and `eval/run-evals.ts` (17 scenario evals), `npm run verify` pipeline
+- `mcp/server.ts` + `mcp/smoke-test.ts` (Model Context Protocol server over the same tools)
+- INR standardization (shared `agent/currency.ts` formatter, Indian digit grouping, localized guidance)
+- Agent-mode visibility (`/api/agent-mode`, `/api/health`, chat-panel mode banner, no silent fallback)
+- Dockerfile + deployment documentation
 - Security hygiene: `.gitignore`, `.env.example`, configurable `PORT`
 - Documentation: README, SUBMISSION, ARCHITECTURE, DEMO, CONTRIBUTORS, CAPSTONE_* loop files
 
@@ -27,4 +31,9 @@ The capstone layer reuses and builds directly on the original server infrastruct
 
 ## AI-assisted development
 
-Both the original app (Google AI Studio) and the capstone layer (Claude Code driving an inspect–implement–verify loop, per the competition's vibe-coding theme) were built with substantial AI assistance, reviewed and verified through the automated test/eval suite documented in EVALUATION_RESULTS.md.
+Both the original app (Google AI Studio) and the capstone layer (Claude Code driving an inspect–implement–verify loop, per the competition's vibe-coding theme) were built with substantial AI assistance. The contributors reviewed, tested, and validated the final work through the automated test/eval suite documented in EVALUATION_RESULTS.md.
+
+## Contributor names
+
+- Original project: **gudiatinku1982-debug** (GitHub handle). **[CONFIRM: preferred display name before submission.]**
+- Capstone work: **[CONFIRM: submitter's name/handle.]**

@@ -1,18 +1,18 @@
 # SUBMISSION.md — Kaggle Writeup (paste-ready)
 
-_Verified against the live competition page on 2026-07-06. Deadline: **Jul 7, 2026, 12:29 PM IST**. Checklist of required assets is at the bottom. Word count of the writeup body below: ~1,400 (limit 2,500)._
+_Verified against the live competition page. Deadline: **Jul 7, 2026, 12:29 PM IST**. Required-asset checklist at the bottom. Writeup body below: ~1,500 words (limit 2,500)._
 
 ---
 
 **Track:** Concierge Agents
 
-**Title:** FinMate Agent — A Personal Finance Coach That Computes, Never Hallucinates
+**Title:** FinMate — A Personal Finance Agent That Computes, Never Hallucinates
 
-**Subtitle:** A Gemini-powered, tool-using agent for students and young earners: grounded spending analysis, honest savings-goal verdicts, and weekly budget plans — with every number computed by tested tools and all financial data kept in the user's own browser.
+**Subtitle:** A Gemini-powered, tool-using agent for Indian students and young earners: grounded spending analysis, honest savings-goal verdicts, and weekly budget plans — every rupee figure computed by tested deterministic tools, all financial data kept in the user's own browser.
 
 ## Problem statement
 
-Students and young earners make their most formative money decisions with the least support. Professional advice isn't built for a $150 grocery budget; generic LLM chatbots confidently invent numbers; and finance dashboards show charts but can't answer the questions that actually matter: *"What's my largest avoidable expense? Can I really save $2,000 in four months? What should next week's budget be?"* Getting these answers wrong early compounds for decades. This is a personal, everyday-life problem — exactly the Concierge space — and it comes with a hard constraint: financial data is among the most sensitive personal information a user has.
+Students and young earners in India make their most formative money decisions with the least support. Professional advice isn't built for a ₹2,500 grocery budget; generic LLM chatbots confidently invent numbers; and finance dashboards show charts but can't answer the questions that actually matter: *"What's my largest avoidable expense? Can I really save ₹20,000 in four months? What should next week's budget be?"* Getting these answers wrong early compounds for decades. This is a personal, everyday-life problem — exactly the Concierge space — and it comes with a hard constraint: financial data is among the most sensitive personal information a user has.
 
 ## Why agents?
 
@@ -20,63 +20,74 @@ Answering "is my savings goal realistic?" is not one completion — it's a multi
 
 ## Solution overview
 
-FinMate is a local-first personal-finance dashboard (transactions, budgets, investments) with an embedded agent coach. Three polished workflows anchor the demo:
+FinMate is a local-first personal-finance dashboard (transactions, budgets, investments) with an embedded agent coach. Three workflows anchor the demo:
 
-1. **Spending analysis** — *"Analyse my spending and tell me my largest avoidable expense."* → `detectRiskySpending` + `summarizeFinancialHealth` return the top avoidable category with evidence transactions and one realistic action.
-2. **Goal feasibility** — *"I want to save $2,000 in 4 months — is that realistic?"* → `calculateGoalFeasibility` compares required savings against the user's actual surplus and returns **feasible / difficult / unrealistic**. Impossible goals get an honest verdict plus a computed achievable timeline — no false encouragement. The goal is saved to agent memory.
+1. **Spending analysis** — *"Analyse my spending and tell me my largest avoidable expense."* → `detectRiskySpending` + `summarizeFinancialHealth` return the largest potentially-avoidable category with evidence transactions and one achievable action, in neutral, non-shaming language.
+2. **Goal feasibility** — *"I want to save ₹20,000 in 4 months — is that realistic?"* → `calculateGoalFeasibility` compares the required ₹5,000/month against the user's actual surplus and returns **feasible / difficult / unrealistic**. Impossible goals get an honest verdict plus a computed achievable timeline — no false encouragement. The goal is saved to agent memory.
 3. **Weekly budget** — *"Create a weekly budget plan and a 7-day savings challenge."* → `createWeeklyBudgetPlan` produces per-category weekly limits (fixed costs are never trimmed; flexible trims are capped at 30%) plus seven measurable daily actions and explicit assumptions.
 
-## Architecture
+All amounts use Indian formatting (₹5,000 · ₹20,000 · ₹1,25,000) via a shared, unit-tested formatter.
 
-*(Attach the architecture diagram from ARCHITECTURE.md as an image in the Media Gallery.)*
+## Agent architecture
+
+*(Architecture diagram attached in the Media Gallery.)*
 
 - **Frontend:** React 19 + Vite SPA. All financial data lives in the browser's localStorage — nothing is stored server-side.
-- **Agent server:** Express. Each chat request carries the full context (ledger, budget, month, remembered profile); each response returns the reply plus `skillsExecuted` (the tool trace), `memoryUpdates`, and which agent mode produced the answer. The server is stateless by design.
+- **Agent server:** Express, stateless. Each chat request carries the full context (ledger, budget, month, remembered profile); each response returns the reply plus `skillsExecuted` (the tool trace), `memoryUpdates`, and the agent mode that produced it.
 - **Agent loop:** Gemini 3.5 Flash function-calling in a bounded multi-turn loop (up to 4 tool rounds → final grounded reply), with retry/backoff and a model fallback chain.
-- **Tool layer:** 8 deterministic TypeScript tools (`searchTransactions`, `analyzeCategoryBudget`, `projectSavingsGrowth`, `calculateGoalFeasibility`, `createWeeklyBudgetPlan`, `detectRiskySpending`, `summarizeFinancialHealth`, `rememberUserProfile`) — pure functions with input validation and structured `{ok, data | error, hint}` results. The LLM never does arithmetic.
-- **Graceful degradation:** with no API key (or a Gemini outage), a deterministic intent router executes the *same* tools and labels itself honestly in the UI. The entire demo works offline — judges can run it without any credentials.
-- **MCP server:** the same tool registry is exposed over the Model Context Protocol (stdio), so any MCP client — Gemini CLI, Claude, Antigravity — can drive FinMate's financial tools against an exported ledger.
+- **Tool layer:** 8 deterministic TypeScript tools (search, category analysis, savings projection, goal feasibility, weekly budget, risky-spending detection, health summary, profile memory) — pure functions with runtime validation and structured `{ok, data | error, hint}` results. The LLM never does arithmetic. Tool names are allow-listed through a single dispatch registry.
+- **Two visible modes, never a silent fallback:** with a `GEMINI_API_KEY`, the chat shows a green **"Gemini Agent Mode"** banner; without one (or on a mid-session Gemini failure) it flips to amber **"Local Deterministic Fallback"** with a one-line explanation — a rule-based router runs the *same* tools, so the demo works fully offline, honestly labeled.
+- **Memory:** `rememberUserProfile` persists income, savings goal, timeline, and priorities to browser storage; the profile is injected into the system prompt each chat, shown as a chip in the UI, and clearable with one click.
 
-## Course concepts demonstrated (3+)
+## Course concepts demonstrated (3)
 
-| Course concept | Where | How |
-|---|---|---|
-| **MCP Server** | Code | `mcp/server.ts` exposes all 8 tools over MCP stdio; `npm run mcp:test` runs a real MCP client against it (list + calls + error path + session memory) as part of CI-style verification. |
-| **Security features** | Code + Video | Gemini key is server-side only (env/secret, never in the browser or repo — `.gitignore`, `.env.example`, audited history); financial data never leaves the user's browser; every tool validates inputs and filters malformed records; financial-safety guardrails (no guaranteed-return promises, no fabricated transactions, projection tool rejects >15% assumed returns, always-visible "educational guidance only" disclaimer). |
-| **Deployability** | Video + Code | Multi-stage `Dockerfile` + documented Google Cloud Run deployment (`DEPLOYMENT.md`); stateless server, `PORT`-aware, zero-secret demo mode makes public deployment trivial. |
-| **Agent system with tool use, memory, observability** | Code | Bounded multi-turn function-calling loop; durable user profile via a memory tool; full tool-execution trace rendered in the UI. |
+**MCP Server (code).** `mcp/server.ts` exposes all 8 FinMate tools over the Model Context Protocol (stdio transport), reading a ledger exported from the app (or the bundled INR demo dataset). Any MCP client — Gemini CLI, Claude Desktop — gets tool behavior bit-for-bit identical to the app, because the MCP server is a thin adapter over the same tool module the agent loop uses. It is tested by a real MCP client (`npm run mcp:test`): tool listing (8 tools), a grounded feasibility calculation, the invalid-argument error path, and session memory — wired into the single verification pipeline.
 
-## The build (project journey)
+**Security features (code + video).** The Gemini key is server-side env only — never in the browser bundle, logs, repo, or git history; `.env.example` ships placeholders and `.gitignore` excludes all env files. Every tool validates inputs (amounts, timeframes, categories) and filters malformed ledger rows before any calculation. The agent is bounded: allow-listed tools, capped rounds, structured errors for unknown or invalid calls. Privacy by architecture: financial data never leaves the user's browser; the server holds no state. Financial-safety controls: a permanent "educational guidance only" disclaimer, refusal to fabricate transactions or promise returns, projections that reject assumed returns above 15% and state their assumptions, and honest handling of impossible goals.
 
-The base dashboard was built in Google AI Studio by my collaborator (credited in CONTRIBUTORS.md). The capstone work transformed it from a chatbot-with-three-functions into an agent system, vibe-coding style — an AI coding agent driven in an inspect → implement → verify → repair loop. Key decisions along the way:
+**Deployability (video + documentation).** One production build (`npm run build`) yields a stateless container: multi-stage `Dockerfile`, `.dockerignore`, `PORT`-aware server, and a `/api/health` probe. Because the fallback mode needs zero secrets, a public demo can be deployed without credentials; reproducible Docker and Cloud Run instructions are in `DEPLOYMENT.md`. (Honest note: the container's exact commands are verified; the image build itself needs a Docker daemon, which the build environment lacked.)
 
-- **Trust through determinism.** Early on, the LLM did its own math. Moving *all* computation into a shared, unit-tested tool module (used identically by the Gemini loop, the offline agent, the MCP server, and the eval suite) means the number on screen is the number that was tested.
-- **The single-pass loop had to go.** The original code executed tools once and pasted results into a follow-up prompt as user text. Rebuilding it as a proper multi-turn loop with `functionResponse` turns enabled real chaining.
-- **Design for the no-key case.** Making the full demo work without credentials forced clean tool boundaries and honest UI labeling ("Gemini agent" vs "Local deterministic agent") — and made the system genuinely robust.
-- **Evaluation as the loop's exit criterion.** 28 unit tests (math checked against closed-form formulas) + 14 end-to-end scenarios: the three workflows, missing/invalid data, adversarial safety probes (fabricate transactions, guarantee 30% returns), tool-failure handling, memory, malformed-ledger robustness. `npm run verify` runs type-check → tests → evals → MCP smoke test → production build; everything is green at submission.
+## Evaluation
 
-## Responsible AI
+`npm run verify` is the single pipeline: TypeScript check → **32 unit tests** (all 8 tools + the INR formatter; savings-growth math verified against the closed-form annuity formula; validation and malformed-data cases) → **17 end-to-end scenarios** (the three workflows; feasible/difficult/impossible goals; savings-challenge generation; missing data; invalid amounts and dates; unknown-tool failure; fabrication and guaranteed-return refusals; memory persistence; malformed-ledger robustness) → **4 MCP client checks** → production build. Everything is green at submission, with exact deterministic assertions — no test was weakened to pass. Honest labeling: these evaluate the deterministic pipeline the Gemini loop dispatches into; Gemini-mode *phrasing* is non-deterministic and is covered by a documented manual verification checklist instead.
 
-FinMate says what it is: an educational coach, not a licensed adviser — permanently visible in the UI. It refuses to fabricate data or promise returns, distinguishes computed facts from suggestions, states assumptions on every projection, handles impossible goals honestly, avoids shame-based framing, and refers high-stakes decisions to professionals.
+## Challenges
 
-## Limitations & future work
+- **Trust through determinism:** early versions let the LLM do math; moving *all* computation into one shared, tested tool module (used identically by the Gemini loop, offline agent, MCP server, and evals) means the number on screen is the number that was tested.
+- **A real loop, not a mock:** the original single-pass design pasted tool output back as user text; rebuilding it as a proper multi-turn loop with `functionResponse` turns enabled genuine chaining.
+- **Honest degradation:** designing the no-key mode forced clean tool boundaries and the visible mode banner — and made the system more robust.
+- **Localization without corruption:** standardizing to INR meant recalculating every fixture, test, and eval rather than string-replacing currency symbols.
 
-Memory and data are per-browser (no accounts/sync); localStorage obfuscation is not encryption (documented honestly); Gemini-mode phrasing isn't auto-scored (the tools it calls are); demo currency is USD. Next: recurring-transaction detection, multi-month trends, real encrypted sync, an LLM-judged eval harness for Gemini-mode replies, and ₹/€ localization.
+## What we learned
+
+Deterministic tools + LLM orchestration beats "ask the LLM to do math" every time; transparency (tool traces, mode banners) is cheap and builds enormous trust; and evaluation as the loop's exit criterion keeps an AI-assisted build honest.
+
+## Current limitations
+
+Per-browser memory (no accounts/sync); localStorage obfuscation is not encryption (documented); the fallback router covers core intents, not arbitrary phrasing; Gemini-mode phrasing not auto-scored; demo investment holdings are USD-quoted and labeled.
+
+## Future improvements
+
+Recurring-transaction detection, multi-month trends, UPI/bank-statement import, encrypted sync, LLM-judged Gemini-mode evals, Hindi and regional-language support.
+
+## Attribution
+
+The base dashboard (React UI, transaction/investment tracking, receipt scanning, original Gemini advice endpoints) was created by **gudiatinku1982-debug** in Google AI Studio. The capstone agent layer — deterministic tools, multi-turn agent loop, fallback mode, memory, safety controls, MCP server, deployment support, evaluation suite, INR standardization, and documentation — was added for this competition using AI coding tools as engineering assistance, with the work reviewed and validated through the automated test/eval pipeline. Full breakdown in `CONTRIBUTORS.md`.
 
 ## Links
 
-- **Public code repository:** _[final GitHub URL — includes detailed setup instructions in README.md]_
+- **Public code repository:** _[final GitHub URL — README contains detailed setup instructions]_
 - **Video:** _[YouTube link, ≤5 min]_
-- **Live demo:** _[optional Cloud Run URL if deployed — works keyless in local-agent mode]_
+- **Live demo:** _[optional — works keyless in fallback mode if deployed]_
 
 ---
 
 ## Submission checklist (from the live competition page)
 
-- [ ] Kaggle Writeup created via "New Writeup", **track selected: Concierge Agents**, title + subtitle set, body ≤2,500 words
-- [ ] **Cover image** attached to Media Gallery (required to submit — use the dashboard or architecture diagram screenshot)
-- [ ] **Video ≤5 minutes, published to YouTube**, attached to Media Gallery (script: DEMO.md)
-- [ ] **Public project link** attached: GitHub repo (public!) with setup instructions — or live demo URL
-- [ ] Architecture image(s) in Media Gallery
+- [ ] New Writeup → paste body above → **track: Concierge Agents** → title + subtitle → body ≤2,500 words
+- [ ] **Cover image** attached to Media Gallery (required to submit)
+- [ ] **Video ≤5 minutes, published to YouTube**, attached (script: DEMO.md)
+- [ ] **Public project link** attached (public GitHub repo or live demo)
+- [ ] Architecture image(s) attached
 - [ ] No API keys anywhere in the repo (verified)
-- [ ] Click **Submit** (not just Save) before **Jul 7, 2026, 12:29 PM IST** — drafts are not judged
+- [ ] Click **Submit** (not just Save) before **Jul 7, 2026, 12:29 PM IST**

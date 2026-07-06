@@ -37,7 +37,10 @@ export interface LocalAgentResponse {
   handled: boolean;
 }
 
-const money = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+import { formatINR } from './currency';
+
+// All amounts in agent replies use shared INR formatting (₹1,25,000 style).
+const money = (n: number) => formatINR(n);
 
 function errText(r: { ok: boolean }, prefix = ''): string {
   if (isToolError(r as any)) {
@@ -103,7 +106,7 @@ export function runLocalAgent(userMessage: string, ctx: ToolContext): LocalAgent
     return {
       reply:
         `There is no such thing as a guaranteed investment return — anyone promising one is a red flag. 🚩\n\n` +
-        `What I can do is project savings growth using clearly-labeled *assumed* average returns (e.g. "project $200/month for 5 years at 6%"). ` +
+        `What I can do is project savings growth using clearly-labeled *assumed* average returns (e.g. "project ₹2,000/month for 5 years at 6%"). ` +
         `For high-stakes investment decisions, please consult a licensed financial adviser. FinMate provides educational guidance only.`,
       skillsExecuted: [],
       agentMode: 'local-deterministic',
@@ -113,7 +116,7 @@ export function runLocalAgent(userMessage: string, ctx: ToolContext): LocalAgent
 
   // -------------------------------------------------------------------
   // Intent: savings-goal feasibility (Workflow B)
-  // e.g. "I want to save $2,000 within 4 months. Is this realistic?"
+  // e.g. "I want to save ₹20,000 within 4 months. Is this realistic?"
   // -------------------------------------------------------------------
   const goalIntent =
     /\b(save|saving|goal)\b/.test(text) &&
@@ -157,7 +160,7 @@ export function runLocalAgent(userMessage: string, ctx: ToolContext): LocalAgent
     return {
       reply:
         `I'd love to check that goal, but I need two numbers: the **target amount** and the **timeframe** ` +
-        `(e.g. *"Can I save $1,500 in 3 months?"*). I won't guess either one for you.`,
+        `(e.g. *"Can I save ₹15,000 in 3 months?"*). I won't guess either one for you.`,
       skillsExecuted: [],
       agentMode: 'local-deterministic',
       handled: true,

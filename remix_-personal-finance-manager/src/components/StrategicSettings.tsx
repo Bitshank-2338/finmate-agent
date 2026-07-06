@@ -262,13 +262,13 @@ export default function StrategicSettings({
             </h4>
             
             <p className="text-[11px] text-white leading-relaxed">
-              Based on your current month's actual expenses (<strong>${monthlyOutflow.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>), your target liquid emergency fund is structured as:
+              Based on your current month's actual expenses (<strong>₹{monthlyOutflow.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</strong>), your target liquid emergency fund is structured as:
             </p>
 
             <div className="space-y-3 force-dark-card-inner p-4 rounded-xl border">
               <div className="flex justify-between text-xs">
                 <span className="text-white font-medium">Monthly Living Buffer:</span>
-                <span className="text-white font-semibold font-mono">${monthlyOutflow.toLocaleString('en-US', { maximumFractionDigits: 0 })} /mo</span>
+                <span className="text-white font-semibold font-mono">₹{monthlyOutflow.toLocaleString('en-IN', { maximumFractionDigits: 0 })} /mo</span>
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-white font-medium">Cushion Months Target:</span>
@@ -277,11 +277,11 @@ export default function StrategicSettings({
               <div className="border-t border-slate-850 my-1 pt-1" />
               <div className="flex justify-between text-sm font-bold">
                 <span className="text-white">Target Cushion Buffer:</span>
-                <span className="text-white font-mono">${targetCushion.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+                <span className="text-white font-mono">₹{targetCushion.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-white">Current Reserved Savings:</span>
-                <span className="text-white font-mono">${currentSaved.toLocaleString('en-US', { maximumFractionDigits: 0 })}</span>
+                <span className="text-white font-mono">₹{currentSaved.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
               </div>
             </div>
 
@@ -309,7 +309,7 @@ export default function StrategicSettings({
           <div className="force-dark-card-inner p-3 rounded-xl border text-[10px] leading-relaxed">
             {shortfall > 0 ? (
               <span className="text-white font-medium block">
-                ⚠️ Advisory recommendation: You have a cushion shortfall of <strong>${shortfall.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong>. We highly advise prioritizing building this liquid cash buffer in a High-Yield Savings Account (HYSA) before purchasing individual stock shares.
+                ⚠️ Advisory recommendation: You have a cushion shortfall of <strong>₹{shortfall.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</strong>. We highly advise prioritizing building this liquid cash buffer in a High-Yield Savings Account (HYSA) before purchasing individual stock shares.
               </span>
             ) : (
               <span className="text-white font-medium block">

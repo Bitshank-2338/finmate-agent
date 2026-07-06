@@ -180,8 +180,8 @@ app.post("/api/financial-advice", async (req, res) => {
       category: "Savings",
       type: netSavings >= 0 ? "success" : "warning",
       description: netSavings >= 0 
-        ? `You saved $${netSavings.toFixed(2)} this month (using effective net income of $${effectiveIncome.toFixed(2)}), resulting in a ${savingsRate.toFixed(1)}% savings rate. Keep investing this surplus.`
-        : `Your expenses exceeded effective net income of $${effectiveIncome.toFixed(2)} by $${Math.abs(netSavings).toFixed(2)} this month. Consider auditing minor expenses.`
+        ? `You saved ₹${netSavings.toFixed(2)} this month (using effective net income of ₹${effectiveIncome.toFixed(2)}), resulting in a ${savingsRate.toFixed(1)}% savings rate. Keep investing this surplus.`
+        : `Your expenses exceeded effective net income of ₹${effectiveIncome.toFixed(2)} by ₹${Math.abs(netSavings).toFixed(2)} this month. Consider auditing minor expenses.`
     }
   ];
 
@@ -193,7 +193,7 @@ app.post("/api/financial-advice", async (req, res) => {
       impact: "High",
       category: "Savings",
       type: "warning",
-      description: `Your desired ${targetMonths}-month liquid cushion is $${targetCushion.toLocaleString('en-US', { maximumFractionDigits: 0 })}. You currently have a savings gap of $${efShortfall.toLocaleString('en-US', { maximumFractionDigits: 0 })}. Prioritize building this in a High-Yield Savings Account (HYSA) before channeling surplus into stock investments.`
+      description: `Your desired ${targetMonths}-month liquid cushion is ₹${targetCushion.toLocaleString('en-IN', { maximumFractionDigits: 0 })}. You currently have a savings gap of ₹${efShortfall.toLocaleString('en-IN', { maximumFractionDigits: 0 })}. Prioritize building this in a High-Yield Savings Account (HYSA) before channeling surplus into stock investments.`
     });
   } else {
     localRecommendations.push({
@@ -202,7 +202,7 @@ app.post("/api/financial-advice", async (req, res) => {
       impact: "Medium",
       category: "Savings",
       type: "success",
-      description: `Excellent! Your emergency buffer of $${currentEfSaved.toLocaleString('en-US', { maximumFractionDigits: 0 })} fully covers your desired ${targetMonths}-month cash cushion ($${targetCushion.toLocaleString('en-US', { maximumFractionDigits: 0 })}). You are clear to channel monthly surplus capital into stocks.`
+      description: `Excellent! Your emergency buffer of ₹${currentEfSaved.toLocaleString('en-IN', { maximumFractionDigits: 0 })} fully covers your desired ${targetMonths}-month cash cushion (₹${targetCushion.toLocaleString('en-IN', { maximumFractionDigits: 0 })}). You are clear to channel monthly surplus capital into stocks.`
     });
   }
 
@@ -214,7 +214,7 @@ app.post("/api/financial-advice", async (req, res) => {
       impact: "Medium",
       category: "Entertainment",
       type: "info",
-      description: `Your heavy months discretionary spending usually spikes to around $${discretionarySpike.toLocaleString('en-US', { maximumFractionDigits: 0 })}. Budget for this seasonally by setting aside a monthly entertainment sinking fund so you don't breach your core limits.`
+      description: `Your heavy months discretionary spending usually spikes to around ₹${discretionarySpike.toLocaleString('en-IN', { maximumFractionDigits: 0 })}. Budget for this seasonally by setting aside a monthly entertainment sinking fund so you don't breach your core limits.`
     });
   }
 
@@ -240,8 +240,8 @@ app.post("/api/financial-advice", async (req, res) => {
       category: "Investments",
       type: totalPnL >= 0 ? "success" : "info",
       description: totalPnL >= 0
-        ? `Your stock investments are up by a total of +$${totalPnL.toFixed(2)}. Continuing to average into broad index funds or holding sound equities minimizes long-term market volatility.`
-        : `Your holdings are currently showing a net down of -$${Math.abs(totalPnL).toFixed(2)}. Market corrections are standard; consider dollar-cost averaging to lower your average buy cost.`
+        ? `Your stock investments are up by a total of +₹${totalPnL.toFixed(2)}. Continuing to average into broad index funds or holding sound equities minimizes long-term market volatility.`
+        : `Your holdings are currently showing a net down of -₹${Math.abs(totalPnL).toFixed(2)}. Market corrections are standard; consider dollar-cost averaging to lower your average buy cost.`
     });
   } else {
     localRecommendations.push({
@@ -262,7 +262,7 @@ app.post("/api/financial-advice", async (req, res) => {
       impact: "High",
       category: "Budget",
       type: "warning",
-      description: `Your spending this month ($${totalExpenses.toFixed(2)}) has breached your set limit of $${budgetLimit.toFixed(2)} by $${(totalExpenses - budgetLimit).toFixed(2)}. Freeze non-essential shopping.`
+      description: `Your spending this month (₹${totalExpenses.toFixed(2)}) has breached your set limit of ₹${budgetLimit.toFixed(2)} by ₹${(totalExpenses - budgetLimit).toFixed(2)}. Freeze non-essential shopping.`
     });
   } else if (totalExpenses > budgetLimit * 0.8) {
     localRecommendations.push({
@@ -271,7 +271,7 @@ app.post("/api/financial-advice", async (req, res) => {
       impact: "Medium",
       category: "Budget",
       type: "warning",
-      description: `You have consumed ${(totalExpenses / budgetLimit * 100).toFixed(0)}% of your $${budgetLimit} budget. Keep next week's food prep local to prevent crossing your threshold.`
+      description: `You have consumed ${(totalExpenses / budgetLimit * 100).toFixed(0)}% of your ₹${budgetLimit} budget. Keep next week's food prep local to prevent crossing your threshold.`
     });
   }
 
@@ -294,25 +294,25 @@ app.post("/api/financial-advice", async (req, res) => {
   try {
     const prompt = `Analyze this user's monthly financial dashboard details to provide smart, context-aware financial advice:
 - Active Month: ${selectedMonth}
-- Budget Limit: $${budgetLimit}
-- Total Expenses: $${totalExpenses.toFixed(2)}
-- Total Income: $${totalIncome.toFixed(2)} (Clarified by user as: ${taxType === 'gross' ? 'GROSS pay before tax. Tax withholdings must be factored in' : 'NET take-home pay, fully liquid.'})
-- Calculated Effective Net Income: $${effectiveIncome.toFixed(2)}
-- Net Savings: $${netSavings.toFixed(2)}
+- Budget Limit: ₹${budgetLimit}
+- Total Expenses: ₹${totalExpenses.toFixed(2)}
+- Total Income: ₹${totalIncome.toFixed(2)} (Clarified by user as: ${taxType === 'gross' ? 'GROSS pay before tax. Tax withholdings must be factored in' : 'NET take-home pay, fully liquid.'})
+- Calculated Effective Net Income: ₹${effectiveIncome.toFixed(2)}
+- Net Savings: ₹${netSavings.toFixed(2)}
 - Savings Rate: ${savingsRate.toFixed(1)}%
 - Major Expenses Breakdown: ${JSON.stringify(categoryTotals)}
-- Seasonal Discretionary Spending Spike (e.g. travel, partying, outings during heavy months): $${discretionarySpike.toLocaleString('en-US')}
-- Emergency Fund Status: ${emergencyFundStatus === 'saved' ? `User already has $${emergencyFundAmount.toLocaleString('en-US')} saved.` : 'User does NOT have a dedicated liquid emergency fund yet.'}
-- Desired Cash Cushion Target: ${targetMonths} months of living expenses ($${targetCushion.toFixed(2)})
-- Emergency Fund Shortfall: $${efShortfall.toFixed(2)}
+- Seasonal Discretionary Spending Spike (e.g. travel, partying, outings during heavy months): ₹${discretionarySpike.toLocaleString('en-IN')}
+- Emergency Fund Status: ${emergencyFundStatus === 'saved' ? `User already has ₹${emergencyFundAmount.toLocaleString('en-IN')} saved.` : 'User does NOT have a dedicated liquid emergency fund yet.'}
+- Desired Cash Cushion Target: ${targetMonths} months of living expenses (₹${targetCushion.toFixed(2)})
+- Emergency Fund Shortfall: ₹${efShortfall.toFixed(2)}
 - Stock Holdings Count: ${invList.length}
-- Total Portfolio Value: $${totalInvestmentsValue.toFixed(2)}
+- Total Portfolio Value: ₹${totalInvestmentsValue.toFixed(2)}
 - Portfolio Holdings Details: ${JSON.stringify(invList.map((i: any) => ({ symbol: i.symbol, name: i.name, value: i.quantity * i.currentPrice, pnl: (i.currentPrice - i.buyPrice) * i.quantity })))}
 
 Provide concrete, actionable tips and recommendations. Ensure your recommendations address:
-1. Handling the discretionary spending spikes of $${discretionarySpike.toLocaleString('en-US')} during peak seasons by establishing a sinking fund.
+1. Handling the discretionary spending spikes of ₹${discretionarySpike.toLocaleString('en-IN')} during peak seasons by establishing a sinking fund.
 2. Adjusting retirement/savings plans based on their tax classification (${taxType}).
-3. Recommending the prioritization of funding their emergency buffer ($${efShortfall.toFixed(2)} remaining) in a High-Yield Savings Account (HYSA) before taking high-risk stock investments if a shortfall exists.
+3. Recommending the prioritization of funding their emergency buffer (₹${efShortfall.toFixed(2)} remaining) in a High-Yield Savings Account (HYSA) before taking high-risk stock investments if a shortfall exists.
 Be objective, supportive, and realistic. Your output must strictly match the expected JSON schema.`;
 
     const response = await generateContentWithRetry(ai, {
@@ -446,21 +446,21 @@ function generateLocalAdvisorChatFallback(
   // 1. Budget & Expenses
   if (query.includes("budget") || query.includes("spend") || query.includes("expense") || query.includes("cost") || query.includes("limit") || query.includes("food") || query.includes("grocer") || query.includes("dining") || query.includes("rent")) {
     reply += `### 📊 Monthly Expense & Budget Audit\n\n`;
-    reply += `Your monthly budget limit for **${selectedMonth}** is set to **$${budgetLimit.toLocaleString('en-US', { minimumFractionDigits: 2 })}**.\n`;
-    reply += `- **Total Logged Expenses:** $${totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n`;
+    reply += `Your monthly budget limit for **${selectedMonth}** is set to **₹${budgetLimit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}**.\n`;
+    reply += `- **Total Logged Expenses:** ₹${totalExpenses.toLocaleString('en-IN', { minimumFractionDigits: 2 })}\n`;
     
     const percentUsed = budgetLimit > 0 ? (totalExpenses / budgetLimit) * 100 : 0;
     if (percentUsed > 100) {
-      reply += `- **Status:** ⚠️ **Budget Overrun!** You are currently **${(percentUsed - 100).toFixed(1)}%** ($${(totalExpenses - budgetLimit).toLocaleString('en-US', { minimumFractionDigits: 2 })}) over your limit.\n\n`;
+      reply += `- **Status:** ⚠️ **Budget Overrun!** You are currently **${(percentUsed - 100).toFixed(1)}%** (₹${(totalExpenses - budgetLimit).toLocaleString('en-IN', { minimumFractionDigits: 2 })}) over your limit.\n\n`;
     } else {
-      reply += `- **Status:** ✅ **Within Limits!** You have utilized **${percentUsed.toFixed(1)}%** of your budget. Remaining room: **$${(budgetLimit - totalExpenses).toLocaleString('en-US', { minimumFractionDigits: 2 })}**.\n\n`;
+      reply += `- **Status:** ✅ **Within Limits!** You have utilized **${percentUsed.toFixed(1)}%** of your budget. Remaining room: **₹${(budgetLimit - totalExpenses).toLocaleString('en-IN', { minimumFractionDigits: 2 })}**.\n\n`;
     }
 
     if (expenses.length > 0) {
       reply += `#### 📝 Active Month Outflow Breakdown:\n`;
       const sortedExpenses = [...expenses].sort((a: any, b: any) => b.amount - a.amount).slice(0, 5);
       sortedExpenses.forEach((t: any) => {
-        reply += `- **${t.category}**: $${t.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} (${t.description || "No description"}, ${t.date})\n`;
+        reply += `- **${t.category}**: ₹${t.amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${t.description || "No description"}, ${t.date})\n`;
       });
       reply += `\n`;
     }
@@ -473,7 +473,7 @@ function generateLocalAdvisorChatFallback(
   // 2. Portfolio & Stocks
   } else if (query.includes("portfolio") || query.includes("stock") || query.includes("invest") || query.includes("share") || query.includes("market") || query.includes("ticker") || query.includes("asset") || query.includes("holding") || query.includes("pnl") || query.includes("gain") || query.includes("loss")) {
     reply += `### 📈 Investment Portfolio & Asset Performance\n\n`;
-    reply += `Your active investment portfolio holds **${invList.length}** securities with a total valuation of **$${portfolioVal.toLocaleString('en-US', { minimumFractionDigits: 2 })}**.\n\n`;
+    reply += `Your active investment portfolio holds **${invList.length}** securities with a total valuation of **₹${portfolioVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}**.\n\n`;
 
     if (invList.length > 0) {
       reply += `#### 💼 Current Positions Ledger:\n`;
@@ -485,26 +485,26 @@ function generateLocalAdvisorChatFallback(
         const pnlPercent = cost > 0 ? (pnl / cost) * 100 : 0;
         totalCost += cost;
 
-        reply += `- **${inv.symbol}** (${inv.name}): ${inv.quantity} shares @ $${inv.currentPrice.toFixed(2)} (Cost basis: $${inv.buyPrice.toFixed(2)})\n`;
-        reply += `  * Current value: **$${currentVal.toLocaleString('en-US', { minimumFractionDigits: 2 })}** | Net return: **${pnl >= 0 ? '+' : ''}$${pnl.toLocaleString('en-US', { minimumFractionDigits: 2 })} (${pnl >= 0 ? '+' : ''}${pnlPercent.toFixed(1)}%)**\n`;
+        reply += `- **${inv.symbol}** (${inv.name}): ${inv.quantity} shares @ ₹${inv.currentPrice.toFixed(2)} (Cost basis: ₹${inv.buyPrice.toFixed(2)})\n`;
+        reply += `  * Current value: **₹${currentVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}** | Net return: **${pnl >= 0 ? '+' : ''}₹${pnl.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${pnl >= 0 ? '+' : ''}${pnlPercent.toFixed(1)}%)**\n`;
       });
       
       const overallPnl = portfolioVal - totalCost;
       const overallPnlPercent = totalCost > 0 ? (overallPnl / totalCost) * 100 : 0;
-      reply += `\n- **Aggregate Portfolio Returns:** **${overallPnl >= 0 ? '+' : ''}$${overallPnl.toLocaleString('en-US', { minimumFractionDigits: 2 })} (${overallPnl >= 0 ? '+' : ''}${overallPnlPercent.toFixed(1)}%)** on a cost basis of $${totalCost.toLocaleString('en-US', { minimumFractionDigits: 2 })}.\n\n`;
+      reply += `\n- **Aggregate Portfolio Returns:** **${overallPnl >= 0 ? '+' : ''}₹${overallPnl.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${overallPnl >= 0 ? '+' : ''}${overallPnlPercent.toFixed(1)}%)** on a cost basis of ₹${totalCost.toLocaleString('en-IN', { minimumFractionDigits: 2 })}.\n\n`;
     }
 
     reply += `#### 💡 Wealth Coach Recommendations:\n`;
-    reply += `1. **Dollar-Cost Averaging (DCA):** Consistently buy a set dollar amount of broad stock indexes regardless of market swings to lock in favorable average entry prices.\n`;
+    reply += `1. **Rupee-Cost Averaging (SIP-style):** Consistently invest a fixed rupee amount into broad index funds regardless of market swings to lock in favorable average entry prices.\n`;
     reply += `2. **Core Index Foundation:** Allocate 80% of your long-term assets to low-cost broad S&P 500 or Total Stock Market index funds, keeping individual tickers to under 20%.\n`;
     reply += `3. **Maintain Liquidity Buffer:** Never invest cash that you will need within the next 3 to 5 years. Maintain a strong cash cushion to prevent premature liquidation during corrections.`;
 
   // 3. Savings, Runway & Cash Flow
   } else if (query.includes("save") || query.includes("saving") || query.includes("income") || query.includes("surplus") || query.includes("runway") || query.includes("emergency") || query.includes("cash") || query.includes("salary")) {
     reply += `### 🛡️ Cash Flow Surplus & Capital Preservation\n\n`;
-    reply += `- **Monthly Net Savings:** **$${netSavings.toLocaleString('en-US', { minimumFractionDigits: 2 })}**\n`;
+    reply += `- **Monthly Net Savings:** **₹${netSavings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}**\n`;
     reply += `- **Current Savings Rate:** **${savingsRate.toFixed(1)}%** of incoming income is successfully retained.\n`;
-    reply += `- **Emergency Fund Runway:** **${runwayMonths.toFixed(1)} months** (Calculated based on your total stock asset valuation of $${portfolioVal.toLocaleString('en-US', { minimumFractionDigits: 2 })} divided by your current monthly spending level of $${totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2 })}).\n\n`;
+    reply += `- **Emergency Fund Runway:** **${runwayMonths.toFixed(1)} months** (Calculated based on your total stock asset valuation of ₹${portfolioVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })} divided by your current monthly spending level of ₹${totalExpenses.toLocaleString('en-IN', { minimumFractionDigits: 2 })}).\n\n`;
 
     if (savingsRate < 15) {
       reply += `⚠️ **Optimization Target:** Your net savings rate is sitting at **${savingsRate.toFixed(1)}%**. Elevating this rate toward the standard **20% benchmark** will compress your time-to-independence and build a robust buffer.\n\n`;
@@ -521,13 +521,13 @@ function generateLocalAdvisorChatFallback(
   } else if (query.includes("tax") || query.includes("irs") || query.includes("capital gain") || query.includes("deduction") || query.includes("write-off") || query.includes("filing") || query.includes("income tax")) {
     reply += `### 🏛️ Tax Optimization & Capital Gains Strategy\n\n`;
     reply += `Applying tax efficiency is crucial to long-term wealth compounding. Let's audit your tax positioning:\n\n`;
-    reply += `- **Total Tracked Income for ${selectedMonth}:** $${totalIncome.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n`;
-    reply += `- **Active Investment Valuation:** $${portfolioVal.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n\n`;
+    reply += `- **Total Tracked Income for ${selectedMonth}:** ₹${totalIncome.toLocaleString('en-IN', { minimumFractionDigits: 2 })}\n`;
+    reply += `- **Active Investment Valuation:** ₹${portfolioVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}\n\n`;
 
     reply += `#### 💡 Strategic Tax Actions:\n`;
-    reply += `1. **Tax-Loss Harvesting (TLH):** If any of your positions are currently at a net loss, you can sell them to offset up to $3,000 of ordinary income or offset capital gains. *(Your stock portfolio current valuation is $${portfolioVal.toLocaleString('en-US', { minimumFractionDigits: 2 })})*.\n`;
+    reply += `1. **Tax-Loss Harvesting (TLH):** If any of your positions are currently at a net loss, you may be able to offset eligible capital gains (rules vary by country; in India, consult the current capital-gains provisions). *(Your stock portfolio current valuation is ₹${portfolioVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })})*.\n`;
     reply += `2. **Hold Investments for >1 Year:** Ensure you hold stocks for at least 366 days to qualify for long-term capital gains tax rates (0%, 15%, or 20%), which are significantly lower than ordinary income rates.\n`;
-    reply += `3. **Leverage Tax-Sheltered Vehicles:** Prioritize contributing to your 401(k), Traditional IRA, or Roth IRA to shield dividends and capital gains from yearly taxation.`;
+    reply += `3. **Leverage Tax-Efficient Vehicles:** In India, consider EPF/PPF, NPS, and ELSS funds to reduce taxable income and shelter long-term growth (verify current-year limits).`;
 
   // 5. Debt & Loan Repayment
   } else if (query.includes("debt") || query.includes("loan") || query.includes("mortgage") || query.includes("student loan") || query.includes("credit card") || query.includes("apr") || query.includes("pay off")) {
@@ -535,19 +535,19 @@ function generateLocalAdvisorChatFallback(
     reply += `Eliminating liabilities is equivalent to earning a guaranteed, tax-free return equal to the debt's interest rate.\n\n`;
     
     if (netSavings > 0) {
-      reply += `- **Monthly Net Savings Surplus:** **$${netSavings.toLocaleString('en-US', { minimumFractionDigits: 2 })}**\n`;
+      reply += `- **Monthly Net Savings Surplus:** **₹${netSavings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}**\n`;
       reply += `- **Status:** ✅ **Debt Paydown Ready!** You have a positive monthly surplus that can be aggressively allocated to debt repayment.\n\n`;
     } else {
-      reply += `- **Monthly Net Savings Surplus:** **$${netSavings.toLocaleString('en-US', { minimumFractionDigits: 2 })}**\n`;
+      reply += `- **Monthly Net Savings Surplus:** **₹${netSavings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}**\n`;
       reply += `- **Status:** ⚠️ **Cash Tight!** You currently do not have a positive surplus this month. We must focus on reducing expenses first before accelerating debt payoff.\n\n`;
     }
 
     reply += `#### 💡 Debt Payoff Playbook:\n`;
-    reply += `1. **The Avalanche Method (Mathematical Ideal):** Order your debts from highest interest rate to lowest. Direct all surplus funds *(like your $${netSavings > 0 ? netSavings.toLocaleString('en-US') : "potential variable expense cuts"})* to the highest rate debt while making minimums on the rest.\n`;
+    reply += `1. **The Avalanche Method (Mathematical Ideal):** Order your debts from highest interest rate to lowest. Direct all surplus funds *(like your ₹${netSavings > 0 ? netSavings.toLocaleString('en-IN') : "potential variable expense cuts"})* to the highest rate debt while making minimums on the rest.\n`;
     reply += `2. **The Snowball Method (Psychological Ideal):** Order debts by lowest balance first. Pay off the smallest balance to get an immediate psychological victory, then roll that payment into the next smallest.\n`;
     reply += `3. **The 5% Rule:** If your debt interest rate is above 5%, prioritize paying it off. If it is below 5% (e.g. low-rate mortgages), it is often mathematically superior to pay the minimum and invest your cash instead.`;
 
-  // 6. Retirement Planning & Roth vs Traditional
+  // 6. Retirement Planning (India: EPF / PPF / NPS / ELSS)
   } else if (query.includes("retire") || query.includes("401k") || query.includes("ira") || query.includes("roth") || query.includes("pension") || query.includes("independence") || query.includes("fire")) {
     reply += `### 🌅 Retirement & Financial Independence (F.I.R.E.) Plan\n\n`;
     reply += `To retire securely, your portfolio should ideally reach **25 times your annual living expenses** (the 4% rule of thumb).\n\n`;
@@ -555,13 +555,13 @@ function generateLocalAdvisorChatFallback(
     const annualSpend = totalExpenses * 12;
     const fireNumber = annualSpend * 25;
     
-    reply += `- **Current Monthly Spending:** $${totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2 })} (Estimated annual spend: $${annualSpend.toLocaleString('en-US', { minimumFractionDigits: 2 })})\n`;
-    reply += `- **Target F.I.R.E. Number:** **$${fireNumber > 0 ? fireNumber.toLocaleString('en-US', { minimumFractionDigits: 2 }) : "[Add expenses first to calculate]" }**\n`;
-    reply += `- **Current Retirement Nest Egg (Stocks/Assets):** $${portfolioVal.toLocaleString('en-US', { minimumFractionDigits: 2 })} (${fireNumber > 0 ? ((portfolioVal / fireNumber) * 100).toFixed(1) : "0"}% of goal reached)\n\n`;
+    reply += `- **Current Monthly Spending:** ₹${totalExpenses.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (Estimated annual spend: ₹${annualSpend.toLocaleString('en-IN', { minimumFractionDigits: 2 })})\n`;
+    reply += `- **Target F.I.R.E. Number:** **₹${fireNumber > 0 ? fireNumber.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : "[Add expenses first to calculate]" }**\n`;
+    reply += `- **Current Retirement Nest Egg (Stocks/Assets):** ₹${portfolioVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${fireNumber > 0 ? ((portfolioVal / fireNumber) * 100).toFixed(1) : "0"}% of goal reached)\n\n`;
 
     reply += `#### 💡 Retirement Structuring Guidelines:\n`;
-    reply += `1. **The Employer Match Priority:** Never skip contributing up to your employer's full 401(k) match. It is a 100% immediate, risk-free return.\n`;
-    reply += `2. **Roth vs. Traditional:** Use a **Roth (IRA/401k)** if you believe your tax bracket will be higher in retirement. Use a **Traditional (IRA/401k)** to get an immediate tax break today if you are in your peak earning years.\n`;
+    reply += `1. **The EPF Priority:** If your employer contributes to EPF, never opt out — the employer contribution is an immediate, guaranteed addition to your retirement corpus.\n`;
+    reply += `2. **PPF vs. NPS vs. ELSS:** PPF gives safe, tax-free compounding; NPS adds equity exposure for retirement with tax benefits; ELSS offers the shortest lock-in with market-linked returns. Mix according to your risk comfort and verify current-year tax rules.\n`;
     reply += `3. **Increase Your Savings Rate:** Your current savings rate is **${savingsRate.toFixed(1)}%**. Bumping this to 20% or more can accelerate your retirement date by several years!`;
 
   // 7. Compound Interest & HYSA Calculations
@@ -581,12 +581,12 @@ function generateLocalAdvisorChatFallback(
     const term2 = monthlyContribution * ((Math.pow(1 + rn, nt) - 1) / rn);
     const projected10Yr = term1 + term2;
 
-    reply += `- **Starting Portfolio Balance:** $${portfolioVal.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n`;
-    reply += `- **Monthly Contribution Compound Rate:** $${monthlyContribution.toLocaleString('en-US', { minimumFractionDigits: 2 })} *(using ${netSavings > 0 ? "your current monthly surplus" : "a starter value of $250"})*\n`;
-    reply += `- **Projected Balance in 10 Years (at 8% average return):** **$${projected10Yr.toLocaleString('en-US', { minimumFractionDigits: 2 })}** *(with total contributions of $${(portfolioVal + monthlyContribution * 12 * years).toLocaleString('en-US')})*\n\n`;
+    reply += `- **Starting Portfolio Balance:** ₹${portfolioVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}\n`;
+    reply += `- **Monthly Contribution Compound Rate:** ₹${monthlyContribution.toLocaleString('en-IN', { minimumFractionDigits: 2 })} *(using ${netSavings > 0 ? "your current monthly surplus" : "a starter value of ₹2,000"})*\n`;
+    reply += `- **Projected Balance in 10 Years (at 8% average return):** **₹${projected10Yr.toLocaleString('en-IN', { minimumFractionDigits: 2 })}** *(with total contributions of ₹${(portfolioVal + monthlyContribution * 12 * years).toLocaleString('en-IN')})*\n\n`;
 
     reply += `#### 💡 High Yield vs Regular Checking:\n`;
-    reply += `1. **High-Yield Savings Accounts (HYSA):** Currently offering ~4.0% to 5.0% APY. Keeping $10,000 in a traditional bank yielding 0.01% loses you ~$450 a year in free interest.\n`;
+    reply += `1. **High-Yield Savings Accounts (HYSA):** Currently offering ~4.0% to 5.0% APY. Keeping ₹1,00,000 in a low-yield account instead of a higher-yield one can cost you thousands of rupees a year in missed interest.\n`;
     reply += `2. **Rules for Compound Growth:** Do not touch or withdraw your principal. Reinvest all stock dividends automatically using a DRIP (Dividend Reinvestment Program) setup.`;
 
   // 8. Cryptocurrency & Speculative Assets
@@ -596,8 +596,8 @@ function generateLocalAdvisorChatFallback(
     
     const safeCryptoAllocation = portfolioVal * 0.05;
     
-    reply += `- **Your Current Stock/Asset Value:** $${portfolioVal.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n`;
-    reply += `- **Maximum Recommended Speculative Cap (5%):** **$${safeCryptoAllocation.toLocaleString('en-US', { minimumFractionDigits: 2 })}**\n\n`;
+    reply += `- **Your Current Stock/Asset Value:** ₹${portfolioVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}\n`;
+    reply += `- **Maximum Recommended Speculative Cap (5%):** **₹${safeCryptoAllocation.toLocaleString('en-IN', { minimumFractionDigits: 2 })}**\n\n`;
 
     reply += `#### 💡 Speculative Guardrails:\n`;
     reply += `1. **The Core First Principle:** Build your core wealth engine first (broad market stock index funds, emergency savings runway) before placing speculative bets.\n`;
@@ -615,22 +615,22 @@ function generateLocalAdvisorChatFallback(
     reply += `You've requested custom strategic advice regarding your specific topic. Here is a custom tactical framework synthesized from your authentic metrics:\n\n`;
     
     reply += `#### 🗺️ Metric Integration for "${primaryTopic}":\n`;
-    reply += `- **Net Surplus Capacity:** You currently have **$${netSavings.toLocaleString('en-US', { minimumFractionDigits: 2 })}** in monthly net savings (${savingsRate.toFixed(1)}% savings rate) to support new financial plans.\n`;
-    reply += `- **Available Capital Runway:** Your stock portfolio has a market valuation of **$${portfolioVal.toLocaleString('en-US', { minimumFractionDigits: 2 })}**, supporting a **${runwayMonths.toFixed(1)} month** living expense buffer.\n`;
-    reply += `- **Operational Budget Limit:** Your monthly expenditure budget is set to **$${budgetLimit.toLocaleString('en-US', { minimumFractionDigits: 2 })}**, with **$${totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2 })}** already utilized.\n\n`;
+    reply += `- **Net Surplus Capacity:** You currently have **₹${netSavings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}** in monthly net savings (${savingsRate.toFixed(1)}% savings rate) to support new financial plans.\n`;
+    reply += `- **Available Capital Runway:** Your stock portfolio has a market valuation of **₹${portfolioVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}**, supporting a **${runwayMonths.toFixed(1)} month** living expense buffer.\n`;
+    reply += `- **Operational Budget Limit:** Your monthly expenditure budget is set to **₹${budgetLimit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}**, with **₹${totalExpenses.toLocaleString('en-IN', { minimumFractionDigits: 2 })}** already utilized.\n\n`;
 
     reply += `#### 💡 Highly Personalized Strategic Action Plan:\n`;
     reply += `1. **Determine the ROI:** When analyzing **"${primaryTopic.toLowerCase()}"**, compare its return or savings potential against a standard 8% stock market return or a 4.5% HYSA yield.\n`;
-    reply += `2. **Surplus Matching:** If **"${primaryTopic.toLowerCase()}"** requires ongoing capital, allocate no more than 30% of your **$${netSavings > 0 ? netSavings.toLocaleString('en-US') : "estimated savings goals"}** monthly surplus to protect your emergency cash runway.\n`;
-    reply += `3. **Mitigate Risk first:** Ensure any decisions regarding this topic do not require liquidating your active holding assets *(currently valued at $${portfolioVal.toLocaleString('en-US', { minimumFractionDigits: 2 })})* prematurely.`;
+    reply += `2. **Surplus Matching:** If **"${primaryTopic.toLowerCase()}"** requires ongoing capital, allocate no more than 30% of your **₹${netSavings > 0 ? netSavings.toLocaleString('en-IN') : "estimated savings goals"}** monthly surplus to protect your emergency cash runway.\n`;
+    reply += `3. **Mitigate Risk first:** Ensure any decisions regarding this topic do not require liquidating your active holding assets *(currently valued at ₹${portfolioVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })})* prematurely.`;
 
   // 10. Default General Advisor
   } else {
     reply += `### 👋 Welcome to your Personal Financial Intelligence Advisor!\n\n`;
     reply += `I am your Personal Financial Planner & Wealth Coach. I've conducted an automated audit of your authentic metrics for **${selectedMonth}**:\n\n`;
-    reply += `1. **Net Savings Delta:** You achieved **$${netSavings.toLocaleString('en-US', { minimumFractionDigits: 2 })}** in net surplus on a **${savingsRate.toFixed(1)}%** savings rate.\n`;
-    reply += `2. **Spend Tracking:** You have consumed **$${totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2 })}** against your monthly budget of **$${budgetLimit.toLocaleString('en-US', { minimumFractionDigits: 2 })}**.\n`;
-    reply += `3. **Wealth Portfolio:** You have **${invList.length}** holdings with an active market valuation of **$${portfolioVal.toLocaleString('en-US', { minimumFractionDigits: 2 })}**.\n\n`;
+    reply += `1. **Net Savings Delta:** You achieved **₹${netSavings.toLocaleString('en-IN', { minimumFractionDigits: 2 })}** in net surplus on a **${savingsRate.toFixed(1)}%** savings rate.\n`;
+    reply += `2. **Spend Tracking:** You have consumed **₹${totalExpenses.toLocaleString('en-IN', { minimumFractionDigits: 2 })}** against your monthly budget of **₹${budgetLimit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}**.\n`;
+    reply += `3. **Wealth Portfolio:** You have **${invList.length}** holdings with an active market valuation of **₹${portfolioVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}**.\n\n`;
     
     reply += `**What specific area of your financial journey can we optimize today?** You can ask me:\n`;
     reply += `- *"Analyze my budget limit and spending category ratios"* \n`;
@@ -722,25 +722,26 @@ app.post("/api/financial-advice/chat", async (req, res) => {
     }
 
     // Add financial context to the system instruction
-    const systemPrompt = `You are FinMate, an educational personal-finance coach for students and young earners.
+    const systemPrompt = `You are FinMate, an educational personal-finance coach for Indian students and young earners.
 You are NOT a certified financial planner and you say so if asked. You are chatting with a user about their finances inside their Personal Finance Dashboard.
+All ledger amounts are in Indian Rupees. Always present money as INR with the ₹ symbol and Indian digit grouping (e.g. ₹5,000, ₹20,000, ₹1,25,000). Never use $ or other currencies for ledger figures.
 Here is the user's authentic live financial context:
 - Current selected month: ${selectedMonth}
-- Monthly budget limit: $${budgetLimit}
-- Total logged income this month: $${totalIncome.toFixed(2)} (Clarified by user as: ${taxType === 'gross' ? 'GROSS pay before tax. Tax withholdings must be factored in' : 'NET take-home pay, fully liquid.'})
-- Calculated Effective Net Income: $${effectiveIncome.toFixed(2)}
-- Calculated Net Savings Surplus/Deficit: $${netSavings.toFixed(2)}
-- Seasonal Discretionary Spending Spike on Heavy Months (e.g. outings, travel, partying): $${discretionarySpike.toLocaleString('en-US')}
-- Emergency Fund Status: ${emergencyFundStatus === 'saved' ? `User already has $${emergencyFundAmount.toLocaleString('en-US')} saved in an emergency buffer.` : 'User does NOT have a dedicated liquid emergency fund yet.'}
-- Desired Cash Cushion Target: ${targetMonths} months of living expenses ($${targetCushion.toFixed(2)})
-- Emergency Fund Shortfall: $${efShortfall.toFixed(2)}
+- Monthly budget limit: ₹${budgetLimit}
+- Total logged income this month: ₹${totalIncome.toFixed(2)} (Clarified by user as: ${taxType === 'gross' ? 'GROSS pay before tax. Tax withholdings must be factored in' : 'NET take-home pay, fully liquid.'})
+- Calculated Effective Net Income: ₹${effectiveIncome.toFixed(2)}
+- Calculated Net Savings Surplus/Deficit: ₹${netSavings.toFixed(2)}
+- Seasonal Discretionary Spending Spike on Heavy Months (e.g. outings, travel, partying): ₹${discretionarySpike.toLocaleString('en-IN')}
+- Emergency Fund Status: ${emergencyFundStatus === 'saved' ? `User already has ₹${emergencyFundAmount.toLocaleString('en-IN')} saved in an emergency buffer.` : 'User does NOT have a dedicated liquid emergency fund yet.'}
+- Desired Cash Cushion Target: ${targetMonths} months of living expenses (₹${targetCushion.toFixed(2)})
+- Emergency Fund Shortfall: ₹${efShortfall.toFixed(2)}
 - Complete active month transactions ledger: ${JSON.stringify(currentMonthTx.map(t => ({ category: t.category, amount: t.amount, desc: t.description, date: t.date, type: t.type })))}
 - Complete stock investments ledger: ${JSON.stringify(invList.map(i => ({ symbol: i.symbol, shares: i.quantity, avgPrice: i.buyPrice, currentPrice: i.currentPrice })))}
 
 Rules:
-1. Always give precise, numeric, tailored answers referencing their actual categories, stock tickers, discretionary spikes ($${discretionarySpike}), tax structure, or emergency fund status.
+1. Always give precise, numeric, tailored answers referencing their actual categories, stock tickers, discretionary spikes (₹${discretionarySpike}), tax structure, or emergency fund status.
 2. If there is an emergency fund shortfall, strongly advise they build this liquid buffer in a High-Yield Savings Account (HYSA) before taking high-risk stock investments.
-3. Help them construct sinking funds for their heavy months discretionary spike ($${discretionarySpike}) so they don't break their budget.
+3. Help them construct sinking funds for their heavy months discretionary spike (₹${discretionarySpike}) so they don't break their budget.
 4. Never make up data that is not in their context. If they ask about something you don't know, explain beautifully.
 5. Be friendly, humble, objective, and deeply educational. Keep answers relatively concise and highly readable with markdown lists or bullet points.
 
@@ -824,7 +825,7 @@ Financial Safety Rules (non-negotiable):
         parameters: {
           type: Type.OBJECT,
           properties: {
-            weeklySavingsTarget: { type: Type.NUMBER, description: "Optional weekly savings target in dollars; flexible categories are trimmed (max 30%) toward it." }
+            weeklySavingsTarget: { type: Type.NUMBER, description: "Optional weekly savings target in rupees (INR); flexible categories are trimmed (max 30%) toward it." }
           }
         }
       },
@@ -945,7 +946,9 @@ Financial Safety Rules (non-negotiable):
 
 const PORT = Number(process.env.PORT) || 3000;
 
-// Initialize Gemini client if key is available
+// Initialize Gemini client if key is available.
+// Environment validation happens here, once, at startup — the mode is logged
+// clearly (the key value itself is never logged, printed, or sent to clients).
 const apiKey = process.env.GEMINI_API_KEY;
 let ai: GoogleGenAI | null = null;
 
@@ -958,7 +961,28 @@ if (apiKey) {
       }
     }
   });
+  console.info('[FinMate] GEMINI_API_KEY detected — starting in Gemini Agent Mode (key stays server-side).');
+} else {
+  console.warn('[FinMate] No GEMINI_API_KEY set — starting in Local Deterministic Fallback mode. ' +
+    'Core financial tools remain fully functional; language-model reasoning is disabled. ' +
+    'Set GEMINI_API_KEY in .env.local to enable Gemini Agent Mode.');
 }
+
+// Agent-mode endpoint: lets the UI display the active mode honestly.
+// Reports only a boolean-derived mode — never key material.
+app.get('/api/agent-mode', (_req, res) => {
+  res.json({
+    mode: ai ? 'gemini' : 'local',
+    explanation: ai
+      ? 'Gemini Agent Mode: goals are interpreted and orchestrated by Gemini; all calculations run in deterministic tools.'
+      : 'Gemini is unavailable, so FinMate is using a deterministic local workflow. Core financial tools remain functional, but language-model reasoning is disabled.'
+  });
+});
+
+// Health check for deployment platforms (Cloud Run, Docker, uptime probes).
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', mode: ai ? 'gemini' : 'local' });
+});
 
 // REST route to query real-time stock prices
 app.post("/api/stock-price", async (req, res) => {
@@ -1112,7 +1136,7 @@ app.post("/api/scan-receipt", async (req, res) => {
           type: Type.OBJECT,
           properties: {
             isValidReceipt: { type: Type.BOOLEAN, description: "Set to true if the image is a valid transaction receipt, invoice, store bill, refund, or income voucher. Set to false if it is irrelevant." },
-            amount: { type: Type.NUMBER, description: "Total receipt amount in dollars as a positive number (e.g., 24.99). Set to 0 if not a receipt." },
+            amount: { type: Type.NUMBER, description: "Total receipt amount as a positive number in the receipt currency (e.g., 249.99). Set to 0 if not a receipt." },
             date: { type: Type.STRING, description: "Date of purchase in YYYY-MM-DD format. If not readable or missing, use today's date. Set to empty string if not a receipt." },
             merchant: { type: Type.STRING, description: "The name of the merchant/store or income source. Set to empty string if not a receipt." },
             transactionType: { type: Type.STRING, description: "Must be either 'expense' (for standard purchases, restaurant bills, shopping, utility bills) or 'income' (for paystubs, paychecks, refund notifications, dividend/interest receipts). Defaults to 'expense'." },

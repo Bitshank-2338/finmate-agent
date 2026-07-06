@@ -138,9 +138,9 @@ export default function TransactionList({ transactions, onDeleteTransaction, sel
   });
 
   const formattedAmount = (amount: number, type: 'income' | 'expense') => {
-    const formatted = new Intl.NumberFormat('en-US', {
+    const formatted = new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'INR',
     }).format(amount);
     return type === 'income' ? `+${formatted}` : `-${formatted}`;
   };

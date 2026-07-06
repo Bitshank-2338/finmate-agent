@@ -1,13 +1,13 @@
 {
-  "budgetLimit": 2000,
+  "budgetLimit": 18000,
   "transactions": [
-    { "id": "t1", "type": "income", "amount": 4500, "category": "Salary", "date": "2026-07-01", "description": "Monthly Paycheck Acme Corp" },
-    { "id": "t2", "type": "income", "amount": 650, "category": "Freelance & Side Hustles", "date": "2026-07-12", "description": "Web development consulting gig" },
-    { "id": "t3", "type": "expense", "amount": 1100, "category": "Rent & Housing", "date": "2026-07-03", "description": "Apartment Rent payment" },
-    { "id": "t4", "type": "expense", "amount": 145.3, "category": "Food & Dining", "date": "2026-07-15", "description": "Organic groceries restocking" },
-    { "id": "t5", "type": "expense", "amount": 95, "category": "Bills & Utilities", "date": "2026-07-08", "description": "Fiber internet & electricity bill" },
-    { "id": "t6", "type": "expense", "amount": 120, "category": "Entertainment", "date": "2026-07-18", "description": "Concert ticket & dining out" },
-    { "id": "t7", "type": "expense", "amount": 45.5, "category": "Transportation", "date": "2026-07-22", "description": "Fuel & public transport transit pass" },
-    { "id": "t8", "type": "expense", "amount": 85, "category": "Shopping", "date": "2026-07-20", "description": "New mechanical keyboard accessories" }
+    { "id": "t1", "type": "income", "amount": 22000, "category": "Salary", "date": "2026-07-01", "description": "Monthly salary Acme Corp" },
+    { "id": "t2", "type": "income", "amount": 4000, "category": "Freelance & Side Hustles", "date": "2026-07-12", "description": "Web development consulting gig" },
+    { "id": "t3", "type": "expense", "amount": 8000, "category": "Rent & Housing", "date": "2026-07-03", "description": "PG rent payment" },
+    { "id": "t4", "type": "expense", "amount": 2500, "category": "Food & Dining", "date": "2026-07-15", "description": "Groceries restocking" },
+    { "id": "t5", "type": "expense", "amount": 900, "category": "Bills & Utilities", "date": "2026-07-08", "description": "Internet & electricity bill" },
+    { "id": "t6", "type": "expense", "amount": 1500, "category": "Entertainment", "date": "2026-07-18", "description": "Concert ticket & dining out" },
+    { "id": "t7", "type": "expense", "amount": 600, "category": "Transportation", "date": "2026-07-22", "description": "Metro card & fuel" },
+    { "id": "t8", "type": "expense", "amount": 1500, "category": "Shopping", "date": "2026-07-20", "description": "New mechanical keyboard accessories" }
   ]
 }

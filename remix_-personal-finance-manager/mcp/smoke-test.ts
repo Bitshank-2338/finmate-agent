@@ -29,18 +29,18 @@ async function main() {
   assert.ok(tools.some(t => t.name === 'calculateGoalFeasibility'));
   console.log(`PASS  listTools → ${tools.length} tools`);
 
-  // 2. Grounded success call: same math the app/evals verify ($500/mo, feasible).
+  // 2. Grounded success call: same math the app/evals verify (₹5,000/mo, feasible).
   const goal = await client.callTool({
     name: 'calculateGoalFeasibility',
-    arguments: { targetAmount: 2000, timeframeMonths: 4 },
+    arguments: { targetAmount: 20000, timeframeMonths: 4 },
   });
   const goalText = (goal.content as Array<{ type: string; text: string }>)[0].text;
   const goalData = JSON.parse(goalText);
   assert.equal(goal.isError ?? false, false);
   assert.equal(goalData.ok, true);
-  assert.equal(goalData.data.requiredPerMonth, 500);
+  assert.equal(goalData.data.requiredPerMonth, 5000);
   assert.equal(goalData.data.verdict, 'feasible');
-  console.log(`PASS  calculateGoalFeasibility → ${goalData.data.verdict}, $${goalData.data.requiredPerMonth}/mo`);
+  console.log(`PASS  calculateGoalFeasibility → ${goalData.data.verdict}, ₹${goalData.data.requiredPerMonth}/mo`);
 
   // 3. Validation failure surfaces as isError with a structured message.
   const bad = await client.callTool({
@@ -56,11 +56,11 @@ async function main() {
   // 4. Session memory round-trip.
   const mem = await client.callTool({
     name: 'rememberUserProfile',
-    arguments: { savingsTarget: 1500, savingsTargetMonths: 3 },
+    arguments: { savingsTarget: 15000, savingsTargetMonths: 3 },
   });
   const memData = JSON.parse((mem.content as Array<{ type: string; text: string }>)[0].text);
   assert.equal(memData.ok, true);
-  assert.equal(memData.data.profile.savingsTarget, 1500);
+  assert.equal(memData.data.profile.savingsTarget, 15000);
   console.log('PASS  rememberUserProfile → session memory updated');
 
   await client.close();

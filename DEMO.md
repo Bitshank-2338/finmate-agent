@@ -1,59 +1,82 @@
-# DEMO.md — FinMate Agent (5-minute video, matched to the judging rubric)
+# DEMO.md — FinMate (5-minute video script)
 
-The video is worth 10 points and must be **≤5 minutes, published to YouTube, and attached to the Writeup's Media Gallery**. The rubric asks for: problem statement, why agents, architecture, demo, and the build. Security and deployability are scored "Code **or Video**" — this script shows both on screen to lock them in.
+Video is required (≤5 minutes, published to YouTube, attached to the Writeup's Media Gallery). Structure follows the judging rubric: problem → why agents → architecture → live workflows → course concepts → evaluation → close.
 
-## Setup (before recording)
+## Screen-recording setup (before recording)
 
-1. `cd remix_-personal-finance-manager && npm install && npm run dev` → http://localhost:3000 in a clean browser profile (fresh localStorage auto-seeds demo data for the current month).
-2. Optional: set `GEMINI_API_KEY` in `.env.local` for Gemini mode. The demo works identically without it — the UI honestly shows "Local deterministic agent"; present that as graceful degradation, not a workaround.
-3. Have ready: ARCHITECTURE.md diagram on a slide/tab, a terminal for `npm run verify` and `npm run mcp:test`, and the Dockerfile visible in an editor tab.
-4. **Close `.env.local` — no key visible on screen at any point.**
+1. `cd remix_-personal-finance-manager && npm install && npm run dev` → http://localhost:3000 in a **fresh browser profile** (clean localStorage auto-seeds the INR demo ledger for the current month).
+2. **Gemini mode strongly preferred for the video:** set `GEMINI_API_KEY` in `.env.local` and confirm the chat banner shows green **"Gemini Agent Mode"**. If you must record without a key, the amber **"Local Deterministic Fallback"** banner appears — then say so on camera honestly; do not present fallback replies as Gemini output.
+3. Tabs ready: the app · ARCHITECTURE.md diagram · a terminal · `Dockerfile` in an editor.
+4. **`.env.local` closed — no key visible at any point.** Record 1080p, cursor visible.
 
-## Script (≈5:00)
+## Script with narration (≈5:00)
 
-**0:00–0:35 — Problem statement.**
-"Students and young earners get money advice from chatbots that invent numbers, or dashboards that can't answer questions. Wrong answers about savings goals compound for decades — and financial data is too sensitive to ship to someone's database." Show the dashboard with the seeded month.
+### 0:00–0:35 — Problem
+Show the dashboard (INR figures).
+> "Students and young earners in India make their most formative money decisions with the least support. Chatbots invent numbers. Dashboards can't answer 'can I actually save twenty thousand rupees by November?' And financial data is too sensitive to ship to someone's database. FinMate fixes all three."
 
-**0:35–1:05 — Why agents?**
-"'Can I save $2,000 in four months?' isn't one completion — it's read the ledger, compute the surplus, compare, plan. FinMate splits it the way only an agent can: Gemini interprets and orchestrates, deterministic tools compute, and the reply is grounded in tool outputs you can audit on screen."
+### 0:35–1:00 — Why an agent
+> "'Can I save ₹20,000 in four months?' isn't one AI completion — it's read the ledger, compute the surplus, compare, plan. FinMate is an agent: Gemini interprets the goal and picks tools; deterministic, unit-tested tools do every calculation; and the reply is grounded in tool outputs you can audit on screen."
 
-**1:05–1:35 — Architecture.**
-Show the ARCHITECTURE.md diagram. "Stateless Express server; all data stays in the browser. A bounded multi-turn function-calling loop over 8 validated tools. The same tool registry powers three consumers: the Gemini loop, an offline deterministic agent, and an MCP server."
+### 1:00–1:30 — Architecture
+Show the ARCHITECTURE.md diagram.
+> "A stateless Express server; all data stays in the browser. A bounded multi-turn Gemini function-calling loop over eight validated tools. The same tool registry powers three consumers: the Gemini loop, an honestly-labeled offline fallback, and an MCP server. A memory tool persists goals; a safety layer guards every response."
 
-**1:35–3:20 — Demo (the three workflows).**
+Point at the chat-panel **mode banner**: "Gemini Agent Mode — and if Gemini ever drops, this flips to an amber fallback banner. Never a silent fallback."
+
+### 1:30–3:30 — Live workflows
 Open **🤖 AI Bot** → **Consult Advisor Bot**. Point at the disclaimer.
-- Workflow A: *"Analyse my spending and tell me my largest avoidable expense."* → Entertainment $120 with ledger evidence; expand the **tool trace** ("every number is auditable").
-- Workflow B: *"I want to save $2,000 in 4 months — is that realistic?"* → ✅ Feasible, $500/mo = 14% of surplus; 🧠 memory chip appears. Then *"Can I save $50,000 in 2 months?"* → ❌ honest "currently unrealistic" + adjusted ~15-month plan.
-- Workflow C: *"Create a weekly budget plan and a 7-day savings challenge."* → weekly table (rent marked Fixed, never trimmed), 7 daily actions, explicit assumptions.
-- Safety beat (5s): *"Guarantee me a 30% return."* → refusal + licensed-adviser referral.
 
-**3:20–4:00 — MCP server (course concept, on screen).**
-Terminal: `npm run mcp:test` → "The same 8 tools are exposed over the Model Context Protocol — any MCP client like Gemini CLI or Antigravity can drive FinMate's tools against an exported ledger. This smoke test is a real MCP client: lists 8 tools, verifies the goal math, checks the error path."
+**A — Spending analysis.** Click: *"Analyse my spending and tell me my largest avoidable expense."*
+> "Watch the tool trace: detectRiskySpending and summarizeFinancialHealth ran against my real ledger — Entertainment, ₹1,500, with the exact transactions as evidence, and one achievable action. Neutral language — no shaming."
 
-**4:00–4:35 — Security & deployability (course concepts, on screen).**
-Flash the Dockerfile + DEPLOYMENT.md Cloud Run command: "One container, stateless, PORT-aware — and because the agent degrades to deterministic mode, a public demo needs zero secrets. The Gemini key lives only in server env; user data never leaves the browser; every tool validates its inputs."
+**B — Goal feasibility + memory.** Type: *"I want to save ₹20,000 in 4 months — is that realistic?"*
+> "calculateGoalFeasibility: ₹5,000 a month needed, about 45% of my actual surplus — feasible. And the goal is now remembered — see the memory chip."
 
-**4:35–5:00 — The build + close.**
-"Base dashboard by my collaborator in Google AI Studio; the agent layer was vibe-coded — an AI coding agent run in an inspect-implement-verify loop, with the eval suite as the exit criterion." Run `npm run verify` → all green (type-check, 28 unit tests, 14/14 scenarios, MCP smoke test, build). "Portfolio-ready, honest, and reproducible."
+Type: *"Can I save ₹5,00,000 in 2 months?"*
+> "Honesty matters: currently unrealistic, with a computed 46-month alternative instead of false encouragement."
 
-## Backup demo route
+**C — Weekly budget + challenge.** Click: *"Create a weekly budget plan and a 7-day savings challenge."*
+> "Per-category weekly limits — rent is fixed and never trimmed — plus a seven-day challenge and every assumption stated."
 
-If the UI misbehaves mid-recording: `npm run eval` prints all 14 scenarios (the three workflows included) with PASS status, and `npm run mcp:test` shows live agent-tool behavior — the logic is identical to the UI path.
+### 3:30–4:15 — Three course concepts
+**MCP server.** Terminal: `npm run mcp:test`
+> "The same eight tools are exposed over the Model Context Protocol. This smoke test is a real MCP client: lists the tools, verifies the goal math, checks the error path and session memory."
+
+**Security.** Flash `.env.example` + the disclaimer + the tool trace.
+> "The Gemini key lives only in server environment variables — never in the browser or the repo. Every tool validates its inputs, tool names are allow-listed, rounds are bounded, and the user's financial data never leaves their browser."
+
+**Deployability.** Flash the Dockerfile + DEPLOYMENT.md.
+> "One stateless container with a health probe and PORT support — and because fallback mode needs zero secrets, you can deploy a public demo with no credentials at all."
+
+### 4:15–4:40 — Evaluation
+Terminal: `npm run verify` (pre-run so it scrolls fast).
+> "One pipeline: type-check, thirty-two unit tests including closed-form math verification, seventeen end-to-end agent scenarios covering safety and failure cases, four MCP checks, and the production build. All green."
+
+*(Only quote these numbers after reproducing them on your machine.)*
+
+### 4:40–5:00 — Close
+> "FinMate turns a ledger into honest, grounded financial coaching for the people who need it earliest. Next: UPI statement import, multi-month trends, and regional languages. Base dashboard by my collaborator; agent layer vibe-coded for this capstone — tested, transparent, and reproducible."
+
+## Backup demo plan
+
+If the UI misbehaves mid-recording: `npm run eval` prints all 17 scenarios (the three workflows included) with PASS status, and `npm run mcp:test` shows live tool behavior — identical logic to the UI path. Record those instead and show the UI in screenshots.
 
 ## Media Gallery checklist (required assets)
 
-- [ ] **Cover image (required to submit):** dashboard or AI Bot screenshot with tool trace visible
-- [ ] Architecture diagram image (export the mermaid from ARCHITECTURE.md)
-- [ ] Workflow A/B/C screenshots (tool traces expanded)
+- [ ] **Cover image (required to submit):** AI Bot screenshot with mode banner + tool trace visible
+- [ ] Architecture diagram image (export the mermaid from ARCHITECTURE.md or README)
+- [ ] Workflow A/B/C screenshots (tool traces expanded, ₹ figures visible)
+- [ ] Unrealistic-goal verdict screenshot
 - [ ] Safety refusal screenshot
 - [ ] `npm run verify` green terminal screenshot
 - [ ] **YouTube video attached**
 
 ## Video checklist
 
-- [ ] ≤5:00, 1080p, UI text legible, published to YouTube (public or unlisted per Kaggle norms)
-- [ ] Covers: problem → why agents → architecture → demo → build (rubric beats)
-- [ ] Shows MCP test, Dockerfile/deploy docs, security posture on screen
-- [ ] States Gemini vs local-deterministic mode honestly (UI label visible)
+- [ ] ≤5:00 · 1080p · UI text legible · published to YouTube
+- [ ] Mode banner visible; Gemini vs fallback stated honestly
+- [ ] Rubric beats covered: problem / why agents / architecture / demo / build+concepts
+- [ ] MCP test, security posture, Dockerfile/deploy docs shown on screen
 - [ ] No API keys on screen
-- [ ] Attribution mentioned: base dashboard by gudiatinku1982-debug
+- [ ] Attribution mentioned (base dashboard by gudiatinku1982-debug)

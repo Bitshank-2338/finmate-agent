@@ -58,7 +58,7 @@ const buildWelcomeContent = (selectedMonth: string) => `Hi! I'm **FinMate**, you
 
 **Try one of my agent workflows:**
 1. 🔍 *"Analyse my spending and tell me my largest avoidable expense."*
-2. 🎯 *"I want to save $2,000 in 4 months — is that realistic?"*
+2. 🎯 *"I want to save ₹20,000 in 4 months — is that realistic?"*
 3. 📅 *"Create a weekly budget plan and a 7-day savings challenge."*
 
 I can also search your ledger, analyse categories, project savings growth, and remember your goals between chats.
@@ -214,7 +214,7 @@ export default function AIBot({
   // Suggested prompts — mirror the three core agent workflows
   const suggestedPrompts = [
     "Analyse my spending and tell me my largest avoidable expense.",
-    "I want to save $2,000 in 4 months — is that realistic?",
+    "I want to save ₹20,000 in 4 months — is that realistic?",
     "Create a weekly budget plan and a 7-day savings challenge.",
     "How much did I spend on food?"
   ];
@@ -223,6 +223,25 @@ export default function AIBot({
   const [userProfile, setUserProfile] = useState<UserProfile | null>(() =>
     CryptoStorage.getItem<UserProfile>('pfm_user_profile')
   );
+
+  const handleClearMemory = () => {
+    setUserProfile(null);
+    CryptoStorage.removeItem('pfm_user_profile');
+  };
+
+  // Agent mode: reported by the server at startup, updated per-response so a
+  // runtime Gemini failure that falls back to local mode is never silent.
+  const [agentMode, setAgentMode] = useState<'gemini' | 'local' | null>(null);
+  const [modeExplanation, setModeExplanation] = useState<string>('');
+  useEffect(() => {
+    fetch('/api/agent-mode')
+      .then(r => r.json())
+      .then(d => {
+        setAgentMode(d.mode === 'gemini' ? 'gemini' : 'local');
+        setModeExplanation(d.explanation || '');
+      })
+      .catch(() => setAgentMode(null));
+  }, []);
 
   const fetchAdvice = async (silent = false) => {
     if (!silent) setLoading(true);
@@ -346,6 +365,13 @@ export default function AIBot({
       if (data.memoryUpdates && typeof data.memoryUpdates === 'object') {
         setUserProfile(data.memoryUpdates);
         CryptoStorage.setItem('pfm_user_profile', data.memoryUpdates);
+      }
+
+      // Never fall back silently: if Gemini failed mid-session and the server
+      // answered via the local agent, flip the visible mode banner too.
+      if (data.agentMode === 'local-deterministic' && agentMode === 'gemini') {
+        setAgentMode('local');
+        setModeExplanation('Gemini is unavailable, so FinMate is using a deterministic local workflow. Core financial tools remain functional, but language-model reasoning is disabled.');
       }
 
       const assistantMsg: ChatMessage = {
@@ -480,7 +506,7 @@ export default function AIBot({
 
             <div className="bg-slate-950/60 p-4 rounded-xl border border-slate-855 flex items-center justify-between">
               <div className="space-y-1">
-                <span className="text-[10px] text-slate-100 font-mono uppercase tracking-wider block font-bold">Portfolio Assets</span>
+                <span className="text-[10px] text-slate-100 font-mono uppercase tracking-wider block font-bold">Portfolio Assets (USD)</span>
                 <span className="text-lg font-bold font-mono tracking-tight text-[#c95e37]">
                   ${portfolioVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
@@ -667,10 +693,18 @@ export default function AIBot({
                 <div className="flex items-center gap-2">
                   {userProfile && (userProfile.savingsTarget || userProfile.monthlyIncome) && (
                     <span
-                      className="text-[9px] font-mono bg-[#c95e37]/10 text-[#d98b62] border border-[#c95e37]/30 px-2 py-0.5 rounded-full font-semibold"
+                      className="text-[9px] font-mono bg-[#c95e37]/10 text-[#d98b62] border border-[#c95e37]/30 px-2 py-0.5 rounded-full font-semibold flex items-center gap-1.5"
                       title="Agent memory — facts FinMate remembers between chats (stored only in your browser)"
                     >
-                      🧠 {userProfile.savingsTarget ? `Goal $${userProfile.savingsTarget.toLocaleString()}${userProfile.savingsTargetMonths ? ` / ${userProfile.savingsTargetMonths}mo` : ''}` : `Income $${userProfile.monthlyIncome?.toLocaleString()}`}
+                      🧠 {userProfile.savingsTarget ? `Goal ₹${userProfile.savingsTarget.toLocaleString('en-IN')}${userProfile.savingsTargetMonths ? ` / ${userProfile.savingsTargetMonths}mo` : ''}` : `Income ₹${userProfile.monthlyIncome?.toLocaleString('en-IN')}`}
+                      <button
+                        onClick={handleClearMemory}
+                        className="text-slate-500 hover:text-rose-400 cursor-pointer bg-transparent border-0 p-0 leading-none"
+                        title="Forget remembered profile data"
+                        id="btn-clear-memory"
+                      >
+                        ✕
+                      </button>
                     </span>
                   )}
                   <button
@@ -680,6 +714,24 @@ export default function AIBot({
                   >
                     Clear logs
                   </button>
+                </div>
+              </div>
+
+              {/* Agent mode indicator — always visible, never a silent fallback */}
+              <div
+                id="agent-mode-banner"
+                className={`px-4 py-2 border-b shrink-0 flex items-start gap-2 text-[10px] leading-relaxed ${
+                  agentMode === 'gemini'
+                    ? 'bg-emerald-950/30 border-emerald-900/40 text-emerald-200'
+                    : 'bg-amber-950/30 border-amber-900/40 text-amber-100'
+                }`}
+              >
+                <span className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${agentMode === 'gemini' ? 'bg-emerald-400' : 'bg-amber-400'} animate-pulse`} />
+                <div>
+                  <strong className="font-mono uppercase tracking-wider">
+                    {agentMode === 'gemini' ? 'Gemini Agent Mode' : 'Local Deterministic Fallback'}
+                  </strong>
+                  {modeExplanation && <span className="block text-[9px] opacity-80 mt-0.5">{modeExplanation}</span>}
                 </div>
               </div>
 

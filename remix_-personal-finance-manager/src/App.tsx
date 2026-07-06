@@ -19,21 +19,23 @@ import InvestmentSection from './components/InvestmentSection';
 import AIBot from './components/AIBot';
 import StrategicSettings from './components/StrategicSettings';
 
-// Seed demo transactions matching the active current month
+// Seed demo transactions matching the active current month.
+// Amounts model a typical Indian student / young-earner month in INR:
+// income ₹26,000 · expenses ₹15,000 · surplus ₹11,000.
 const getDemoTransactions = (yearMonth: string): Transaction[] => {
   return [
     {
       id: 'demo-1',
       type: 'income',
-      amount: 4500,
+      amount: 22000,
       category: 'Salary',
       date: `${yearMonth}-01`,
-      description: 'Monthly Paycheck Acme Corp',
+      description: 'Monthly salary Acme Corp',
     },
     {
       id: 'demo-2',
       type: 'income',
-      amount: 650,
+      amount: 4000,
       category: 'Freelance & Side Hustles',
       date: `${yearMonth}-12`,
       description: 'Web development consulting gig',
@@ -41,31 +43,31 @@ const getDemoTransactions = (yearMonth: string): Transaction[] => {
     {
       id: 'demo-3',
       type: 'expense',
-      amount: 1100,
+      amount: 8000,
       category: 'Rent & Housing',
       date: `${yearMonth}-03`,
-      description: 'Apartment Rent payment',
+      description: 'PG rent payment',
     },
     {
       id: 'demo-4',
       type: 'expense',
-      amount: 145.30,
+      amount: 2500,
       category: 'Food & Dining',
       date: `${yearMonth}-15`,
-      description: 'Organic groceries restocking',
+      description: 'Groceries restocking',
     },
     {
       id: 'demo-5',
       type: 'expense',
-      amount: 95.00,
+      amount: 900,
       category: 'Bills & Utilities',
       date: `${yearMonth}-08`,
-      description: 'Fiber internet & electricity bill',
+      description: 'Internet & electricity bill',
     },
     {
       id: 'demo-6',
       type: 'expense',
-      amount: 120.00,
+      amount: 1500,
       category: 'Entertainment',
       date: `${yearMonth}-18`,
       description: 'Concert ticket & dining out',
@@ -73,15 +75,15 @@ const getDemoTransactions = (yearMonth: string): Transaction[] => {
     {
       id: 'demo-7',
       type: 'expense',
-      amount: 45.50,
+      amount: 600,
       category: 'Transportation',
       date: `${yearMonth}-22`,
-      description: 'Fuel & public transport transit pass',
+      description: 'Metro card & fuel',
     },
     {
       id: 'demo-8',
       type: 'expense',
-      amount: 85.00,
+      amount: 1500,
       category: 'Shopping',
       date: `${yearMonth}-20`,
       description: 'New mechanical keyboard accessories',
@@ -133,7 +135,7 @@ export default function App() {
   // Core Financial State
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [investments, setInvestments] = useState<Investment[]>([]);
-  const [budgetLimit, setBudgetLimit] = useState<number>(2000);
+  const [budgetLimit, setBudgetLimit] = useState<number>(18000);
   const [selectedMonth, setSelectedMonth] = useState<string>(defaultMonth);
   const [showDemoNotification, setShowDemoNotification] = useState(false);
   const [isDemoModeActive, setIsDemoModeActive] = useState<boolean>(() => {
@@ -200,8 +202,8 @@ export default function App() {
     CryptoStorage.setItem('pfm_transactions', []);
     setInvestments([]);
     CryptoStorage.setItem('pfm_investments', []);
-    setBudgetLimit(2000);
-    CryptoStorage.setItem('pfm_budget_limit', 2000);
+    setBudgetLimit(18000);
+    CryptoStorage.setItem('pfm_budget_limit', 18000);
     setIsDemoModeActive(false);
     CryptoStorage.setItem('pfm_demo_mode_active', false);
     setShowDemoNotification(false);
@@ -255,8 +257,8 @@ export default function App() {
     if (storedBudget !== null) {
       setBudgetLimit(storedBudget);
     } else {
-      setBudgetLimit(2000);
-      CryptoStorage.setItem('pfm_budget_limit', 2000);
+      setBudgetLimit(18000);
+      CryptoStorage.setItem('pfm_budget_limit', 18000);
     }
 
     if (storedInvestments && Array.isArray(storedInvestments)) {
@@ -348,14 +350,14 @@ export default function App() {
   // Reset or clear ledger completely
   const handleResetLedger = () => {
     saveTransactions([]);
-    handleUpdateBudgetLimit(2000);
+    handleUpdateBudgetLimit(18000);
   };
 
   // Load Demo Data again
   const handleLoadDemo = () => {
     const demo = getDemoTransactions(selectedMonth);
     saveTransactions(demo);
-    handleUpdateBudgetLimit(2000);
+    handleUpdateBudgetLimit(18000);
   };
 
   // Month traversal helpers

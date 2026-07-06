@@ -57,9 +57,9 @@ export default function DashboardStats({ transactions, budgetLimit, selectedMont
   };
 
   const formattedAmount = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('en-IN', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'INR',
     }).format(amount);
   };
 
@@ -287,7 +287,7 @@ export default function DashboardStats({ transactions, budgetLimit, selectedMont
                   : 'text-rose-400'
               }`}>
                 {investments.reduce((sum, inv) => sum + (inv.currentPrice - inv.buyPrice) * inv.quantity, 0) >= 0 ? '+' : ''}
-                {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
+                {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(
                   investments.reduce((sum, inv) => sum + (inv.currentPrice - inv.buyPrice) * inv.quantity, 0)
                 )}
               </span>
@@ -298,7 +298,7 @@ export default function DashboardStats({ transactions, budgetLimit, selectedMont
             <div className="bg-slate-950 p-4 rounded-xl border border-slate-850">
               <span className="text-[10px] font-mono uppercase text-slate-500 block">Total Cost Basis</span>
               <span className="text-lg font-bold text-white block mt-1">
-                {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
+                {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(
                   investments.reduce((sum, inv) => sum + inv.buyPrice * inv.quantity, 0)
                 )}
               </span>
@@ -307,7 +307,7 @@ export default function DashboardStats({ transactions, budgetLimit, selectedMont
             <div className="bg-slate-950 p-4 rounded-xl border border-slate-850">
               <span className="text-[10px] font-mono uppercase text-slate-500 block">Current Value</span>
               <span className="text-lg font-bold text-white block mt-1">
-                {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
+                {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(
                   investments.reduce((sum, inv) => sum + inv.currentPrice * inv.quantity, 0)
                 )}
               </span>

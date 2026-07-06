@@ -1,63 +1,55 @@
-# CAPSTONE_STATE.md — FinMate Agent Build Loop
+# CAPSTONE_STATE.md — FinMate Finalization Loop
 
-_Last updated: 2026-07-06 (Loop 2 complete — requirements re-verified from the LIVE Kaggle page via Chrome)_
+_Last updated: 2026-07-06 (Finalization loop complete)_
 
 ## Current status
 
-**COMPLETE (deadline-safe).** Live competition page read directly (user's Chrome): deadline **Jul 7, 2026, 12:29 PM IST**; writeup ≤2,500 words + track + cover image + YouTube video ≤5 min + public project link; **≥3 course concepts required** (Agent/ADK, MCP Server, Antigravity, Security, Deployability, Agent skills).
+**PARTIAL — GEMINI VERIFICATION REQUIRED.** All code, tools, fallback mode, MCP, security, deployability, evaluations, documentation, and build are complete and verified. The single remaining blocked item is live Gemini-mode verification: no `GEMINI_API_KEY` exists in this environment (checked: no `.env.local`, not in process env). Manual checklist: MANUAL_SUBMISSION_STEPS.md §1.
 
-**Rubric-gap fixes shipped in Loop 2:**
-- **MCP Server (concept #1, code):** `mcp/server.ts` — all 8 tools over MCP stdio; `mcp/smoke-test.ts` (real MCP client, 4 checks) wired into `npm run verify`. VERIFIED 4/4.
-- **Deployability (concept #2, video+code):** multi-stage `Dockerfile`, `.dockerignore`, `DEPLOYMENT.md` (Cloud Run + secret injection). Container command path verified (`node dist/server.cjs` on custom PORT → SPA 200 + grounded agent API); image build itself needs Docker daemon (user machine).
-- **Security (concept #3, code+video):** already built; now explicitly mapped in README/SUBMISSION and staged in the video script.
-- SUBMISSION.md rewritten to the actual rubric: track **Concierge Agents**, ~1,400 words, concept table, Pitch/Implementation structure, asset checklist with real deadline.
-- DEMO.md rewritten as a 5-minute rubric-matched video script (problem → why agents → architecture → demo → build, with MCP/security/deploy on screen).
-
-## Final verification evidence (all run from `remix_-personal-finance-manager/`)
+## Verification evidence (all reproduced this session, in `remix_-personal-finance-manager/`)
 
 | Command | Result |
 |---|---|
-| `npm install` | OK |
 | `npm run lint` (tsc --noEmit) | PASS, 0 errors |
-| `npm test` | 28/28 unit tests PASS |
-| `npm run eval` | 14/14 scenarios PASS → writes EVALUATION_RESULTS.md |
-| `npm run build` | PASS (Vite + esbuild; >500 kB chunk warning only — cosmetic, documented) |
-| `npm run verify` | Full pipeline green (lint → test → eval → build) |
-| Dev server E2E (curl) | Workflows A/B/B2/C correct via /api/financial-advice/chat |
-| Browser UI E2E (preview automation) | AI Bot tab → Workflow A & B through real chat UI: grounded replies, tool traces, memory chip 🧠, disclaimer visible |
+| `npm test` | **32/32** unit tests PASS (8 tools + INR formatter; closed-form annuity check) |
+| `npm run eval` | **17/17** scenarios PASS → EVALUATION_RESULTS.md |
+| `npm run mcp:test` | **4/4** MCP client checks PASS |
+| `npm run build` | PASS (chunk >500 kB warning only — cosmetic) |
+| `npm run verify` | Full pipeline green (lint → test → eval → mcp:test → build; && chain → non-zero exit on failure) |
+| `GET /api/health` | `{"status":"ok","mode":"local"}` |
+| `GET /api/agent-mode` | Correct mode + explanation |
+| Browser E2E (preview automation) | Mode banner ("LOCAL DETERMINISTIC FALLBACK" + explanation), Workflow A & B in INR through real UI, tool traces, 🧠 memory chip + ✕ clear, disclaimer, 0 stray $ amounts |
+| Prod bundle (`node dist/server.cjs`, custom PORT) | SPA 200 + grounded agent API (verified previously; commands unchanged) |
 
-## What was built (on top of gudiatinku1982-debug's base app)
+## Gemini-mode verification results
 
-1. **`agent/tools.ts`** — 8 deterministic tools (validated inputs, structured ToolResult, malformed-data filtering). Shared by Gemini loop, local agent, tests, evals.
-2. **`agent/local-agent.ts`** — deterministic intent router: full demo works with NO API key; safety intercepts (fabrication, guaranteed returns); honest labeling.
-3. **`server.ts` rewrite of /chat** — bounded multi-turn Gemini function-calling loop (max 4 rounds, proper functionResponse turns), 8 tool declarations, safety system-prompt rules, memory injection, fallback chain: Gemini → local agent → keyword advisor. PORT env-configurable.
-4. **Memory** — `rememberUserProfile` tool → `memoryUpdates` in response → localStorage `pfm_user_profile` → sent back with every request → 🧠 chip in UI.
-5. **UI (AIBot.tsx, App.tsx, DashboardStats.tsx)** — workflow prompts, tool-trace error status + agent-mode label, memory chip, always-visible disclaimer, honest branding (FinMate Agent; removed "SECURED" overclaims).
-6. **Tests/evals** — `agent/tools.test.ts` (28), `eval/run-evals.ts` (14 scenarios incl. adversarial), `npm run verify`.
-7. **Security** — `.gitignore`, `.env.example`; history audited (no keys ever committed).
-8. **Docs** — README.md, SUBMISSION.md, ARCHITECTURE.md (mermaid), DEMO.md, CONTRIBUTORS.md, DECISIONS.md, this file.
+**BLOCKED — no API key available to the build agent.** Structural verification done: multi-turn loop with functionResponse turns, allow-listed dispatch, bounded rounds, memory plumbing, non-silent fallback flip in UI. Live behavioural checks (tool selection by Gemini, grounding, multi-tool chaining, refusals, no key leakage in network tab) are itemized for the user in MANUAL_SUBMISSION_STEPS.md §1. **Do not claim live Gemini behaviour in the writeup beyond what that checklist confirms.**
 
-## Architecture summary
+## What changed in this finalization loop
 
-Browser (React 19 SPA, all data in localStorage) → Express `/api/financial-advice/chat` (stateless; context in request) → Gemini 3.5 Flash function calling OR local deterministic router → `agent/tools.ts`. Response: reply + skillsExecuted + memoryUpdates + agentMode. See ARCHITECTURE.md.
+1. **INR standardization** — `agent/currency.ts` (₹, en-IN lakh grouping, tested); realistic fixture (income ₹26,000 / expenses ₹15,000 / surplus ₹11,000 / budget ₹18,000) across app seed, tests, evals, MCP demo data; all tool/agent/server/UI strings converted; US-specific advice (401k/IRA/TLH, DCA) localized to EPF/PPF/NPS/ELSS & SIP-style phrasing; investments module intentionally kept multi-currency (labeled "Portfolio Assets (USD)").
+2. **Agent-mode visibility** — `/api/agent-mode` + `/api/health`; startup mode logging (never the key); permanent chat-panel banner (green Gemini / amber fallback + required explanation); per-response flip on runtime fallback (never silent).
+3. **Memory UX** — ✕ clear button on the 🧠 chip.
+4. **Evals expanded 14 → 17** — difficult goal (₹30,000/3mo → 90.9% of surplus), savings-challenge generation, invalid-date filtering. Neutral non-shaming language in risky-spending flags; small-purchase threshold ₹200.
+5. **Docs** — README (Phase-16 structure, mode table, INR), SUBMISSION.md (~1,500 words, INR, honest concept mapping), DEMO.md (5-min narration script), ARCHITECTURE.md (mode visibility section), CONTRIBUTORS.md (finalization work + name-confirmation placeholders), **MANUAL_SUBMISSION_STEPS.md** (all user-only actions incl. Gemini checklist).
 
-## Known blockers — none blocking
+## Working features
 
-- Kaggle page is JS-rendered → rubric not fetchable here. Mitigated: requirements sourced from Kaggle rules boilerplate + Google blog + prior capstone structure, labeled VERIFIED vs ASSUMED in CAPSTONE_CHECKLIST.md. **User must re-check live page.**
-- No GEMINI_API_KEY in this environment → Gemini-mode phrasing untested live. Mitigated: identical tool registry fully tested; local mode demo-complete; honest labeling everywhere.
+Dashboard/ledger/investments (pre-existing) · 3 agent workflows E2E (INR) · 8 deterministic tools · multi-turn Gemini loop (structurally verified) · local fallback with visible labeling · memory (view/update/clear) · tool traces · safety controls · MCP server · Dockerfile/deploy docs · full verify pipeline.
 
-## Key decisions
+## Broken / not working
 
-See DECISIONS.md (D1–D7): build on existing app, deterministic shared tool module, bounded multi-turn loop, localStorage memory, USD kept, honest requirement sourcing, honest branding.
+None known. Blocked (not broken): live Gemini verification; Docker image build (no daemon in this environment).
 
-## Files changed/created this loop
+## Known limitations (documented in README/SUBMISSION)
 
-- New: `agent/tools.ts`, `agent/local-agent.ts`, `agent/tools.test.ts`, `eval/run-evals.ts`, `.gitignore`, `.env.example`, `.claude/launch.json`, root `README.md` content, `SUBMISSION.md`, `ARCHITECTURE.md`, `DEMO.md`, `CONTRIBUTORS.md`, `DECISIONS.md`, `CAPSTONE_*.md`, `EVALUATION_RESULTS.md`
-- Modified: `server.ts` (imports, chat endpoint, PORT), `src/components/AIBot.tsx`, `src/App.tsx`, `src/components/DashboardStats.tsx` (one badge string), `package.json` (test/eval/verify scripts), app `README.md`
+Per-browser memory; localStorage obfuscation ≠ encryption; fallback router covers core intents only; Gemini phrasing not auto-scored; USD-quoted demo investments (labeled).
 
-## Next recommended action (user)
+## Exact blockers
 
-1. Push branch to GitHub → final URL into SUBMISSION.md.
-2. Re-check live Kaggle rubric → adapt SUBMISSION.md fields.
-3. Record 3-min video per DEMO.md.
-4. Submit writeup.
+1. `GEMINI_API_KEY` — user-only (MANUAL_SUBMISSION_STEPS.md §1).
+2. Kaggle submission, YouTube upload, repo push, contributor-name confirmation, cover image — user-only (§2–§7).
+
+## Next action
+
+User executes MANUAL_SUBMISSION_STEPS.md top to bottom before **Jul 7, 12:29 PM IST**.

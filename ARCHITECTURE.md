@@ -40,7 +40,7 @@ sequenceDiagram
     participant G as Gemini 3.5 Flash
     participant T as tools.ts
 
-    U->>UI: "Can I save $2,000 in 4 months?"
+    U->>UI: "Can I save ₹20,000 in 4 months?"
     UI->>S: messages + ledger + budget + userProfile
     S->>G: history + system prompt (safety rules, memory) + 8 tool declarations
     loop up to 4 tool rounds
@@ -54,7 +54,16 @@ sequenceDiagram
     UI->>UI: render reply + tool trace + persist memory to localStorage
 ```
 
-Without `GEMINI_API_KEY` (or when Gemini errors after retries), the same request is handled by `agent/local-agent.ts`: regex/keyword intent routing → identical `executeTool` calls → deterministic markdown reply, labeled "Local deterministic agent" in the UI.
+Without `GEMINI_API_KEY` (or when Gemini errors after retries), the same request is handled by `agent/local-agent.ts`: regex/keyword intent routing → identical `executeTool` calls → deterministic markdown reply.
+
+## Agent-mode visibility (no silent fallback)
+
+- `GET /api/agent-mode` reports the active mode (`gemini` | `local`) with a user-facing explanation; the chat panel renders a permanent banner: green **"Gemini Agent Mode"** or amber **"Local Deterministic Fallback"** ("Gemini is unavailable, so FinMate is using a deterministic local workflow. Core financial tools remain functional, but language-model reasoning is disabled.").
+- Every chat response also carries `agentMode`; if a mid-session Gemini failure is answered by the local agent, the banner flips immediately.
+- `GET /api/health` (`{status, mode}`) serves deployment probes.
+- Startup logs state the active mode explicitly; the key value itself is never logged.
+
+All ledger amounts are INR, formatted with Indian digit grouping by the shared `agent/currency.ts` formatter (₹5,000 · ₹1,25,000).
 
 ## Tool boundaries
 
@@ -74,7 +83,7 @@ All tools return `{ok: true, data}` or `{ok: false, error, hint}` — errors are
 ## Memory / storage design
 
 - **Financial data:** browser localStorage via `CryptoStorage` (AES via crypto-js with a bundled fallback key — this is obfuscation, not security; documented honestly).
-- **Agent memory:** `pfm_user_profile` in localStorage (income, savings target + months, weekly limit, priorities, notes). Sent with every chat request; updated when the agent calls `rememberUserProfile`; shown as a 🧠 chip in the chat header.
+- **Agent memory:** `pfm_user_profile` in localStorage (income, savings target + months, weekly limit, priorities, notes). Sent with every chat request; updated when the agent calls `rememberUserProfile`; shown as a 🧠 chip in the chat header with a one-click ✕ to clear it. Per-browser by design — no server storage, no cross-user exposure.
 - **Chat history:** per-session in localStorage with multi-session management.
 
 ## Failure handling

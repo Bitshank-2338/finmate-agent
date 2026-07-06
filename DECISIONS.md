@@ -39,3 +39,25 @@
 - **Context:** Existing fallback engine asserts investment recommendations (ETFs, HYSA, crypto caps) with confident language; header claims "SECURE LOCAL STORAGE ENGINE".
 - **Reason:** Capstone safety criteria + basic responsibility. Client-side AES with a hardcoded fallback key is obfuscation, not security.
 - **Consequences:** Added visible disclaimer, softened guarantees, documented storage honestly.
+
+## D8 — Standardize on INR with Indian digit grouping (supersedes D5)
+- **Context:** Finalization directive: the product targets Indian students and young earners; mixed $ display undermined the story.
+- **Alternatives:** Keep USD (D5); per-user currency setting.
+- **Selected:** Shared `agent/currency.ts` formatter (₹, en-IN lakh grouping), realistic INR fixtures, full recalculation of tests/evals (no blind string replace); the stock-portfolio module keeps its own multi-currency unifier with USD-quoted demo holdings explicitly labeled.
+- **Reason:** Consistency where the agent operates; avoiding fake FX conversion in the investments module.
+- **Consequences:** All fixture math changed (income ₹26,000 / expenses ₹15,000 / surplus ₹11,000); US-specific advice localized to EPF/PPF/NPS/ELSS.
+- **Verification:** 32/32 unit tests (incl. formatter), 17/17 evals, browser sweep found no stray $ amounts.
+
+## D9 — Agent mode must be visible; fallback is never silent
+- **Context:** Deterministic fallback could be mistaken for the AI agent.
+- **Alternatives:** Per-message label only (previous state); disable fallback entirely.
+- **Selected:** `GET /api/agent-mode` + permanent chat-panel banner (green "Gemini Agent Mode" / amber "Local Deterministic Fallback" with explanation), flipped per-response on runtime failures; startup logs state the mode.
+- **Reason:** Honesty requirement; fallback stays valuable for offline demos without misrepresentation.
+- **Verification:** Endpoint curl + browser automation confirmed banner text in fallback mode.
+
+## D10 — Gemini live verification marked BLOCKED, not simulated
+- **Context:** No GEMINI_API_KEY exists in the build environment; the loop requires real-mode verification.
+- **Alternatives:** Mock Gemini responses and claim verification; skip silently.
+- **Selected:** Structural verification only + a precise manual checklist (MANUAL_SUBMISSION_STEPS.md §1); terminal state PARTIAL — GEMINI VERIFICATION REQUIRED.
+- **Reason:** Never fabricate test results.
+- **Consequences:** User must run the checklist with their key before recording the video.

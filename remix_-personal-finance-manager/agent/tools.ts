@@ -7,6 +7,8 @@
  * shown in the demo are exactly the numbers that are tested.
  */
 
+import { formatINR } from './currency';
+
 export type TransactionType = 'income' | 'expense';
 
 export interface AgentTransaction {
@@ -232,7 +234,7 @@ export function projectSavingsGrowth(
   annualReturnPct: unknown = 7
 ): ToolResult<SavingsGrowthOutput> {
   if (!isValidAmount(monthlyContribution) || monthlyContribution <= 0) {
-    return fail('Monthly contribution must be a positive number.', 'Example: 200.');
+    return fail('Monthly contribution must be a positive number.', 'Example: 2000 (₹2,000/month).');
   }
   if (typeof years !== 'number' || !Number.isFinite(years) || years <= 0 || years > 60) {
     return fail('Years must be a number between 0 and 60.', 'Example: 10.');
@@ -309,7 +311,7 @@ export interface GoalFeasibilityOutput {
 export function calculateGoalFeasibility(input: GoalFeasibilityInput): ToolResult<GoalFeasibilityOutput> {
   const { targetAmount, timeframeMonths } = input || ({} as GoalFeasibilityInput);
   if (!isValidAmount(targetAmount) || targetAmount <= 0) {
-    return fail('Goal target amount must be a positive number.', 'Example: 2000.');
+    return fail('Goal target amount must be a positive number.', 'Example: 20000 (₹20,000).');
   }
   if (
     typeof timeframeMonths !== 'number' ||
@@ -363,10 +365,10 @@ export function calculateGoalFeasibility(input: GoalFeasibilityInput): ToolResul
 
   const explanation =
     remaining === 0
-      ? `You have already saved $${alreadySaved.toFixed(2)}, which covers the $${targetAmount.toFixed(2)} target.`
+      ? `You have already saved ${formatINR(alreadySaved)}, which covers the ${formatINR(targetAmount)} target.`
       : surplus <= 0
-        ? `Your expenses ($${monthlyExpenses.toFixed(2)}) meet or exceed your income ($${monthlyIncome.toFixed(2)}), so there is currently no monthly surplus to save from. The goal is not achievable without increasing income or reducing spending.`
-        : `You need to save $${requiredPerMonth.toFixed(2)}/month for ${timeframeMonths} month(s). Your current monthly surplus is $${surplus.toFixed(2)}, so the goal would use ${utilization}% of it.`;
+        ? `Your expenses (${formatINR(monthlyExpenses)}) meet or exceed your income (${formatINR(monthlyIncome)}), so there is currently no monthly surplus to save from. The goal is not achievable without increasing income or reducing spending.`
+        : `You need to save ${formatINR(requiredPerMonth)}/month for ${timeframeMonths} month(s). Your current monthly surplus is ${formatINR(surplus)}, so the goal would use ${utilization}% of it.`;
 
   return {
     ok: true,
@@ -484,12 +486,12 @@ export function createWeeklyBudgetPlan(input: WeeklyBudgetPlanInput): ToolResult
     `Weekly figures use ${month} spending divided by ${WEEKS_PER_MONTH} weeks/month.`,
     'Fixed categories (rent, bills, healthcare, education) are never trimmed.',
     savingsTarget > 0
-      ? `Flexible categories are trimmed by ${round2(desiredTrimPct * 100)}% (capped at 30%) toward your $${savingsTarget.toFixed(2)}/week savings target.`
+      ? `Flexible categories are trimmed by ${round2(desiredTrimPct * 100)}% (capped at 30%) toward your ${formatINR(savingsTarget)}/week savings target.`
       : 'No weekly savings target was set, so limits mirror current spending.',
   ];
   if (savingsTarget > 0 && projectedWeeklySavings < savingsTarget) {
     assumptions.push(
-      `Honest note: even at the 30% trim cap, projected weekly savings ($${projectedWeeklySavings.toFixed(2)}) fall short of the $${savingsTarget.toFixed(2)} target. The remainder must come from income or fixed costs.`
+      `Honest note: even at the 30% trim cap, projected weekly savings (${formatINR(projectedWeeklySavings)}) fall short of the ${formatINR(savingsTarget)} target. The remainder must come from income or fixed costs.`
     );
   }
 
@@ -565,22 +567,23 @@ export function detectRiskySpending(
     }
   });
 
+  // Neutral, non-shaming observations: "high relative spending", never judgment.
   const flags: string[] = [];
   if (totalIncome > 0 && totalExpenses > totalIncome) {
-    flags.push(`Spending ($${round2(totalExpenses)}) exceeds income ($${round2(totalIncome)}) this month.`);
+    flags.push(`Spending (${formatINR(round2(totalExpenses))}) exceeds income (${formatINR(round2(totalIncome))}) this month.`);
   }
   Object.entries(byCategory).forEach(([category, spent]) => {
     const share = totalExpenses > 0 ? (spent / totalExpenses) * 100 : 0;
     if (share > 35 && (AVOIDABILITY_WEIGHTS[category] ?? 0.5) > 0) {
-      flags.push(`${category} is ${share.toFixed(0)}% of monthly spending — unusually concentrated.`);
+      flags.push(`${category} is ${share.toFixed(0)}% of monthly spending — high relative to other categories.`);
     }
   });
   const smallDiscretionary = expenses.filter(
-    t => t.amount < 25 && FLEXIBLE_CATEGORIES.has(t.category)
+    t => t.amount < 200 && FLEXIBLE_CATEGORIES.has(t.category)
   );
   if (smallDiscretionary.length >= 8) {
     flags.push(
-      `${smallDiscretionary.length} small (<$25) discretionary purchases this month — these add up to $${round2(sum(smallDiscretionary))}.`
+      `${smallDiscretionary.length} small (under ₹200) discretionary purchases this month — together ${formatINR(round2(sum(smallDiscretionary)))}, a potentially reducible pattern.`
     );
   }
 
