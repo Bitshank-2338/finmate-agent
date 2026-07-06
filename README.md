@@ -37,9 +37,19 @@ All tools live in [`remix_-personal-finance-manager/agent/tools.ts`](remix_-pers
 
 `searchTransactions` · `analyzeCategoryBudget` · `projectSavingsGrowth` · `calculateGoalFeasibility` · `createWeeklyBudgetPlan` · `detectRiskySpending` · `summarizeFinancialHealth` · `rememberUserProfile`
 
-**Two execution modes, same tools:**
+**Three consumers, same tools:**
 - **Gemini mode** (`GEMINI_API_KEY` set): `gemini-3.5-flash` function-calling drives a bounded multi-turn loop (server-side only).
 - **Local deterministic mode** (no key, or Gemini outage): a rule-based intent router runs the identical tools and honestly labels itself in the UI. The whole demo works offline.
+- **MCP server** (`npm run mcp`): [`mcp/server.ts`](remix_-personal-finance-manager/mcp/server.ts) exposes all 8 tools over the Model Context Protocol (stdio), so any MCP client — Gemini CLI, Claude, Antigravity — can drive FinMate's financial tools against an exported ledger (`FINMATE_DATA_FILE`, defaults to the bundled demo dataset). `npm run mcp:test` verifies it with a real MCP client.
+
+## Course concepts demonstrated (Kaggle capstone rubric)
+
+| Concept | Where |
+|---|---|
+| **MCP Server** | `mcp/server.ts` + `mcp/smoke-test.ts` (code, verified in `npm run verify`) |
+| **Security features** | Server-side-only Gemini key, `.env.example`/`.gitignore`, input validation on every tool, local-first data (never leaves the browser), financial safety guardrails |
+| **Deployability** | Multi-stage [`Dockerfile`](remix_-personal-finance-manager/Dockerfile) + [DEPLOYMENT.md](DEPLOYMENT.md) (Cloud Run); stateless, `PORT`-aware, zero-secret demo mode |
+| Agent system (tool use, memory, observability) | Bounded multi-turn function-calling loop, memory tool, on-screen tool traces |
 
 ## Architecture
 
@@ -80,9 +90,10 @@ The dashboard seeds a demo ledger for the current month. Open the **🤖 AI Bot*
 ## Verification & evaluation
 
 ```bash
-npm run verify   # type-check + 28 unit tests + 14 eval scenarios + production build
+npm run verify   # type-check + 28 unit tests + 14 eval scenarios + MCP smoke test + production build
 npm test         # unit tests for all 8 tools
 npm run eval     # 14 deterministic agent scenarios → writes ../EVALUATION_RESULTS.md
+npm run mcp:test # real MCP client against the FinMate MCP server (4 checks)
 ```
 
 The eval suite covers the three workflows, missing/invalid data, safety adversarials (fabrication requests, guaranteed-return requests, absurd return rates), tool-failure handling, memory, and malformed-ledger robustness. See [EVALUATION_RESULTS.md](EVALUATION_RESULTS.md) — currently **14/14 passing**, honestly labeled as deterministic-pipeline evaluation.
@@ -102,7 +113,8 @@ The base application (dashboard, transaction/investment tracking, receipt scanni
 
 ## More documentation
 
-- [SUBMISSION.md](SUBMISSION.md) — Kaggle-ready write-up
+- [SUBMISSION.md](SUBMISSION.md) — Kaggle-ready write-up (Concierge Agents track)
 - [ARCHITECTURE.md](ARCHITECTURE.md) — system diagrams & agent loop
-- [DEMO.md](DEMO.md) — 3-minute demo script
+- [DEMO.md](DEMO.md) — 5-minute video script matched to the judging rubric
+- [DEPLOYMENT.md](DEPLOYMENT.md) — Docker & Cloud Run deployment
 - [EVALUATION_RESULTS.md](EVALUATION_RESULTS.md) — latest eval run

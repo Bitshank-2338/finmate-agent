@@ -1,63 +1,43 @@
 # CAPSTONE_CHECKLIST.md — FinMate Agent
 
-## Kaggle requirement traceability
+## Kaggle requirements — VERIFIED from the live competition page (read via Chrome, 2026-07-06)
 
-**Access note (honest):** The competition page (https://www.kaggle.com/competitions/vibecoding-agents-capstone-project) is JavaScript-rendered; direct fetches from this environment return only the page title. Items marked **[VERIFIED]** come from Kaggle/Google pages accessible via search (Kaggle rules boilerplate, Google blog announcement); items marked **[ASSUMED]** are inferred from the prior "Agents Intensive — Capstone Project" competition and MUST be re-checked against the live page by the submitter before submitting.
+**Deadline: Jul 7, 2026, 12:29 PM IST (= Jul 6, 11:59 PM PT). Drafts are NOT judged — must click Submit.**
 
-| Requirement | Source | Evidence | Status |
+| Requirement (verified) | Evidence in repo | Status |
+|---|---|---|
+| Kaggle Writeup: title, subtitle, ≤2,500 words, **track selected** | SUBMISSION.md (paste-ready, ~1,400 words, track: **Concierge Agents**) | ✅ ready — user pastes |
+| Media Gallery: **cover image required** | DEMO.md screenshot checklist | ⚠️ user captures & attaches |
+| **Video ≤5 min, published to YouTube**, attached | DEMO.md 5-min rubric-matched script | ⚠️ user records & attaches |
+| **Public project link** (live demo OR public repo w/ setup instructions) | README.md setup + DEPLOYMENT.md; repo must be pushed public | ⚠️ user pushes branch |
+| **≥3 course concepts** demonstrated | See concept table below | ✅ 3–4 covered |
+| Code comments on implementation/design/behavior | agent/*, mcp/*, server.ts, Dockerfile all commented | ✅ |
+| 🚨 No API keys/passwords in code | .gitignore, .env.example, tree+history grepped clean | ✅ |
+| Rubric: Pitch 30 pts (concept/video/writeup), Implementation 70 pts (tech 50 / docs 20) | SUBMISSION.md + README structured to match | ✅ |
+
+## Course-concept coverage (rubric requires ≥3)
+
+| Concept | Where rubric wants it | Our evidence | Status |
 |---|---|---|---|
-| Build an agent that solves a real-world problem [VERIFIED — Google blog] | blog.google announcement | 3 tool-driven workflows, 8 tools, multi-turn loop | ✅ Done |
-| Submission = Kaggle Writeup (what/why/how) [VERIFIED — hackathon writeup format] | Kaggle writeups pages | SUBMISSION.md ready to paste | ✅ Done |
-| Judged by sponsor rubric on competition website [VERIFIED — rules boilerplate] | Kaggle rules | Rubric text not fetchable here — **submitter must re-check live page** | ⚠️ Manual check |
-| Public repo link [ASSUMED] | prior capstones | Repo + full docs | ✅ Done (push required) |
-| Demo video [ASSUMED, often bonus] | prior capstones | DEMO.md 3-min script + checklists | ⚠️ User records |
-| Course agent concepts [ASSUMED] | course structure | Tool use, multi-step, memory, transparency, evals, safety | ✅ Done |
+| **MCP Server** | Code | `mcp/server.ts` (8 tools over stdio) + `mcp/smoke-test.ts` real-client test, wired into `npm run verify` | ✅ |
+| **Security features** | Code or Video | Server-side-only key, env hygiene, input validation everywhere, local-first data, financial guardrails; shown in video script | ✅ |
+| **Deployability** | Video | `Dockerfile` (multi-stage) + `DEPLOYMENT.md` (Cloud Run, secrets, stateless); shown in video script | ✅ |
+| Agent system (ADK named in rubric) | Code | Multi-turn function-calling loop, memory, observability — genuine agent system, but **not built with Google ADK**; claimed only as supporting evidence, honestly | ➕ bonus |
+| Antigravity | Video | Not used — **do not claim**. Optional: user may record one small change made in Antigravity to add it honestly | ⬜ optional |
+| Agent skills (Agents CLI) | Code or Video | Not implemented | ⬜ skipped |
 
-## Mandatory build criteria (from build-loop prompt)
+## Build criteria (from the autonomous-loop prompt) — all verified
 
-- [x] Repository fully audited (CAPSTONE_STATE.md)
-- [x] Existing app installs and starts (`npm install`, `npm run dev` → 200 OK)
-- [x] Production build passes (`npm run build` — chunk-size warning only, documented)
-- [x] No real API keys committed (tree + history grepped; .gitignore + .env.example added)
-- [x] ≥3 agent workflows end-to-end — verified via API (curl), UI (browser automation), and eval suite
-- [x] Agent uses real tool outputs (skillsExecuted trace; grounding asserted in evals #1,3,4,6)
-- [x] Core calculations deterministic and tested (28 unit tests incl. closed-form annuity check)
-- [x] Missing/invalid data handled (evals #7, #8, #14; unit tests)
-- [x] Financial safety constraints visible and functional (UI disclaimer verified in browser; evals #9, #11, #12)
-- [x] ≥10 evaluation scenarios executed (14/14 PASS — EVALUATION_RESULTS.md)
-- [x] Blocking test failures resolved (`npm run verify` fully green)
-- [x] Root README complete
-- [x] Kaggle-ready SUBMISSION.md
-- [x] ARCHITECTURE.md + DEMO.md
-- [x] CONTRIBUTORS.md credits gudiatinku1982-debug (plus README/SUBMISSION attribution)
-- [x] Known limitations documented honestly (README)
-- [x] CAPSTONE_STATE.md final evidence
+- [x] Repo audited · app installs/starts · production build passes · no keys committed
+- [x] 3 agent workflows E2E (API + real browser UI + evals) · real tool outputs · deterministic tested math
+- [x] Missing/invalid data handled · safety visible & functional · 14/14 eval scenarios · verify pipeline green
+- [x] README · SUBMISSION · ARCHITECTURE · DEMO · DEPLOYMENT · CONTRIBUTORS (attribution preserved) · limitations documented
+- [x] MCP server + smoke test (added after live-page verification)
 
-## Agent capability checklist
+## User's remaining manual steps (in order, ~deadline is tomorrow midday IST)
 
-- [x] Goal interpretation (system prompt + workflow routing; local intent router)
-- [x] Tool selection (Gemini function calling over 8 declarations; deterministic router fallback)
-- [x] Multi-step execution (bounded 4-round multi-turn loop with functionResponse turns)
-- [x] Observation & synthesis (grounded replies; never claims un-run tools — eval #7)
-- [x] Memory (rememberUserProfile → localStorage profile → system prompt; eval #13, UI chip verified)
-- [x] Transparency (tool trace w/ args, results, error status, agent-mode label)
-- [x] Failure handling (missing data, invalid inputs, unknown tools, Gemini outage → local agent, missing key)
-
-## Tools checklist — all implemented, validated, tested
-
-- [x] searchTransactions · analyzeCategoryBudget · projectSavingsGrowth (hardened + extracted)
-- [x] calculateGoalFeasibility · createWeeklyBudgetPlan · detectRiskySpending · summarizeFinancialHealth · rememberUserProfile (new)
-
-## Security checklist
-
-- [x] .gitignore (node_modules, dist, .env*)
-- [x] .env.example with honest notes
-- [x] Gemini key server-side only; no secrets in git history
-- [x] Honest storage/security claims (branding fixed: no "SECURED" overclaims; obfuscation documented)
-
-## Remaining manual steps for the submitter
-
-1. Re-check the live Kaggle page rubric/fields; adapt SUBMISSION.md accordingly.
-2. Push the repo (branch `capstone/finmate-agent`) to GitHub; put the final URL in SUBMISSION.md.
-3. Record the 3-minute video per DEMO.md; add the link.
-4. (Optional) Set GEMINI_API_KEY locally to demo Gemini mode.
+1. **Push the repo public** (branch `capstone/finmate-agent`, or merge to main) → paste final URL into SUBMISSION.md links.
+2. **Capture screenshots** per DEMO.md media checklist (cover image is required to submit).
+3. **Record the ≤5-min video** per DEMO.md, upload to YouTube.
+4. On Kaggle: **New Writeup** → paste SUBMISSION.md body → select track **Concierge Agents** → attach cover image, video, project link → **Submit** (not just save) before **Jul 7, 12:29 PM IST**.
+5. Optional: deploy to Cloud Run (DEPLOYMENT.md) for a live demo link; optional Antigravity segment for a 4th concept.

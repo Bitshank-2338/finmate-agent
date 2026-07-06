@@ -1,10 +1,17 @@
 # CAPSTONE_STATE.md — FinMate Agent Build Loop
 
-_Last updated: 2026-07-06 (Loop complete — all critical criteria verified)_
+_Last updated: 2026-07-06 (Loop 2 complete — requirements re-verified from the LIVE Kaggle page via Chrome)_
 
 ## Current status
 
-**COMPLETE (deadline-safe).** All Definition-of-Done criteria that can be satisfied inside this environment are verified green. Remaining items are user-only actions: re-check live Kaggle rubric, push to GitHub, record video.
+**COMPLETE (deadline-safe).** Live competition page read directly (user's Chrome): deadline **Jul 7, 2026, 12:29 PM IST**; writeup ≤2,500 words + track + cover image + YouTube video ≤5 min + public project link; **≥3 course concepts required** (Agent/ADK, MCP Server, Antigravity, Security, Deployability, Agent skills).
+
+**Rubric-gap fixes shipped in Loop 2:**
+- **MCP Server (concept #1, code):** `mcp/server.ts` — all 8 tools over MCP stdio; `mcp/smoke-test.ts` (real MCP client, 4 checks) wired into `npm run verify`. VERIFIED 4/4.
+- **Deployability (concept #2, video+code):** multi-stage `Dockerfile`, `.dockerignore`, `DEPLOYMENT.md` (Cloud Run + secret injection). Container command path verified (`node dist/server.cjs` on custom PORT → SPA 200 + grounded agent API); image build itself needs Docker daemon (user machine).
+- **Security (concept #3, code+video):** already built; now explicitly mapped in README/SUBMISSION and staged in the video script.
+- SUBMISSION.md rewritten to the actual rubric: track **Concierge Agents**, ~1,400 words, concept table, Pitch/Implementation structure, asset checklist with real deadline.
+- DEMO.md rewritten as a 5-minute rubric-matched video script (problem → why agents → architecture → demo → build, with MCP/security/deploy on screen).
 
 ## Final verification evidence (all run from `remix_-personal-finance-manager/`)
 
