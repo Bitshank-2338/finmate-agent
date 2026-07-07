@@ -76,8 +76,8 @@ The base dashboard (React UI, transaction/investment tracking, receipt scanning,
 
 ## Links
 
-- **Public code repository:** _[final GitHub URL — README contains detailed setup instructions]_
-- **Video:** _[YouTube link, ≤5 min]_
+- **Public code repository:** https://github.com/Bitshank-2338/finmate-agent (README contains detailed setup instructions)
+- **Video:** _[YouTube link, ≤5 min — record per DEMO.md]_
 - **Live demo:** _[optional — works keyless in fallback mode if deployed]_
 
 ---

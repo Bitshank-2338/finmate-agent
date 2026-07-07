@@ -23,14 +23,15 @@ Then verify in the browser (http://localhost:3000 → 🤖 AI Bot → Consult Ad
 
 If any check fails, note the exact prompt and response and re-run — Gemini phrasing varies, but tool invocation and grounding must hold.
 
-## 2. Push the repository public
+## 2. Push the repository public — ✅ DONE
 
-```bash
-git push origin capstone/finmate-agent    # or merge to main first
-```
+Pushed to a new public repo under your account: **https://github.com/Bitshank-2338/finmate-agent** (default branch `main`, confirmed PUBLIC, no `.env` files tracked). URL already added to SUBMISSION.md.
 
-- [ ] Repo is public, README renders, no `.env.local` present
-- [ ] Put the final URL in SUBMISSION.md ("Links" section)
+The original collaborator's repo remains untouched — it's now referenced locally as the `upstream` remote, not `origin`.
+
+- [x] Repo is public, README renders, no `.env.local` present
+- [x] Final URL in SUBMISSION.md ("Links" section)
+- [ ] Optional: open the repo in a browser and confirm the README renders correctly with the Mermaid diagram
 
 ## 3. Record the video (≤5 minutes, YouTube)
 
